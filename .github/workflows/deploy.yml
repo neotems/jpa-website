@@ -23,13 +23,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Checkout source repository
-        uses: actions/checkout@v4
-        with:
-          repository: neopen/spring-boot-jpa-plus
-          ref: main
-          path: source
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -47,6 +40,14 @@ jobs:
 
       - name: Build site
         run: npm run build
+
+      # 站点构建完成后再检出源码仓库，避免 VitePress 把源码 README 当作页面扫描
+      - name: Checkout source repository
+        uses: actions/checkout@v4
+        with:
+          repository: neopen/spring-boot-jpa-plus
+          ref: main
+          path: source
 
       - name: Generate Javadoc
         continue-on-error: true
