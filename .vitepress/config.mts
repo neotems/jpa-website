@@ -348,7 +348,7 @@ export default defineConfig({
 
         footer: {
             message: '基于 Apache License 2.0 发布',
-            copyright: 'Copyright © 2026 NeoPen'
+            copyright: 'Copyright © 2026 neopen (余一叶知秋尽)'
         },
 
         sidebarMenuLabel: '菜单',
