@@ -29,12 +29,6 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: maven
-
       - name: Install dependencies
         run: npm ci
 
@@ -48,6 +42,13 @@ jobs:
           repository: neopen/spring-boot-jpa-plus
           ref: main
           path: source
+
+      # maven 缓存依赖源码仓库的 pom.xml，需在其后初始化 JDK
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
 
       - name: Generate Javadoc
         continue-on-error: true
