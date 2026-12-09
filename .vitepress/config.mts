@@ -9,6 +9,8 @@ export default defineConfig({
         'Spring Boot 的 JPA 增强工具包：动态查询、HQL/SQL 构建器、实体转换、批量操作与分页。',
     base: '/',
     cleanUrls: false,
+    // 仓库说明与协议文件仅用于 GitHub 展示，不参与站点构建
+    srcExclude: ['README.md', 'LICENSE'],
 
     locales: {
         root: {
