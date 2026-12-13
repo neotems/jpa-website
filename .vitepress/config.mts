@@ -230,7 +230,8 @@ export default defineConfig({
                 },
 
                 footer: {
-                    message: 'Released under the Apache License 2.0',
+                    message:
+                        'Released under the Apache License 2.0 · Contact: <a href="mailto:neopen.dev@gmail.com">neopen.dev@gmail.com</a>',
                     copyright: 'Copyright © 2026 NeoPen'
                 },
 
@@ -347,7 +348,8 @@ export default defineConfig({
         },
 
         footer: {
-            message: '基于 Apache License 2.0 发布',
+            message:
+                '基于 Apache License 2.0 发布 · 联系邮箱：<a href="mailto:neopen.dev@gmail.com">neopen.dev@gmail.com</a>',
             copyright: 'Copyright © 2026 neopen (余一叶知秋尽)'
         },
 
