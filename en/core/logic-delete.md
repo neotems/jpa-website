@@ -2,6 +2,19 @@
 
 Logical deletion is implemented through an entity field annotation: the annotated field being `false` means not deleted, the query side appends the filter uniformly, and the write side provides marking methods.
 
+## When to use
+
+- Deleted business data should be kept for recovery or auditing rather than physically removed.
+- Queries should filter deleted rows automatically instead of hand-writing `deleted = false`.
+- Deleting a parent record should cascade the mark to children, or deleted records need restoring.
+
+## Quick start
+
+1. Annotate the delete flag field with `@LogicDelete` (`Boolean` defaulting to `false` means not deleted).
+2. Delete with `LogicDeletes.deleteById` / `delete`, restore with `LogicDeletes.restoreById`.
+3. `JpaPlusSpecExecutor` queries append the filter automatically; with `SpecWrapper` call `.filterDeleted()`.
+4. The global switch is `neopen.jpa.logic-delete.enabled`; disable it temporarily or via a scope when deleted data must be read.
+
 ## Declaration
 
 ```java

@@ -2,6 +2,26 @@
 
 `KeysetPageParams`、`KeysetCursor` 与 `KeysetPage` 提供游标（keyset）分页。它不使用 `OFFSET`，而是以「上一页最后一行的排序键 + 主键」为起点，生成 `(排序键, 主键) > (?, ?)` 条件，适合深翻页、滚动加载与大数据量导出。
 
+## 使用场景
+
+- App 下拉刷新 / 无限滚动，只需要「下一页」而不需要总页数。
+- 数据量很大、页码很深，`OFFSET` 分页性能明显下降。
+- 翻页期间数据仍在新增或删除，希望结果稳定不重复、不漏行。
+
+## 快速上手
+
+1. 用 `KeysetPageParams.builder().size(20).sort(Sort.by("createTime").descending()).build()` 构造第一页参数。
+2. 调用 `JpaPlusSpecExecutor#keyset(spec, params)` 得到 `KeysetPage<T>`。
+3. 返回 `page.getContent()` 与 `page.getNextCursor().encode()`；下一页把客户端带回的游标解码后放入 `cursor(...)`，`hasNext()` 为 `false` 时表示没有下一页。
+
+```java
+KeysetPageParams first = KeysetPageParams.builder()
+        .size(20)
+        .sort(Sort.by("createTime").descending())
+        .build();
+KeysetPage<Order> page = executor.keyset(spec, first);
+```
+
 ```java
 KeysetPageParams params = KeysetPageParams.builder()
         .size(20)

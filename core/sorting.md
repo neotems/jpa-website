@@ -2,6 +2,31 @@
 
 `Sorts` 把外部传入的排序表达式解析为 Spring Data 的 `Sort`，并校验字段与方向，避免前端传入任意属性名。
 
+## 使用场景
+
+- 列表接口允许前端传入 `sort=createTime,desc` 之类排序参数，需要校验字段是否存在、方向是否合法。
+- 外部字段名与实体属性名不同，需要别名映射或显式白名单。
+- 把页码、每页数量与排序表达式一起绑定成请求参数。
+
+## 快速上手
+
+```java
+// 仅解析排序
+Sort sort = Sorts.parse("createTime,desc;id,asc", Order.class);
+PageRequest.of(0, 10, sort);
+
+// 绑定分页请求参数（页码从 1 开始，排序按实体校验）
+Pageable pageable = PageParams.builder()
+        .page(1)
+        .size(10)
+        .sort("createTime,desc")
+        .entityType(Order.class)
+        .build()
+        .toPageable();
+```
+
+`Sorts.parse` 的完整表达式规则与 `PageParams` 的构建方式见下文。
+
 ## 方法
 
 | 方法 | 说明 |

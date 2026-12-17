@@ -2,6 +2,24 @@
 
 `SpecWrapper` builds Spring Data JPA `Specification` through chained calls, with conditions combined by `AND` by default. It supports both field-name strings and JPA Metamodel attributes.
 
+## When to use
+
+- Admin lists with runtime dynamic conditions, joined queries, `OR` groups or fetch joins.
+- Conditions coming from a `@QueryCondition` parameter object that should be parsed with a single `apply(param)`.
+- Joined queries that need automatic `distinct` and distinct counting so paging does not repeat rows or inflate totals.
+
+## Quick start
+
+```java
+Specification<Order> spec = SpecWrapper.create(Order.class)
+        .apply(queryParam)
+        .join("orderProducts")
+        .like("orderProducts.productName", "mechanical")
+        .toSpecification();
+```
+
+Use it with `JpaPlusSpecExecutor` for the automatic filter chain and distinct counting; see [Specification Executor](/en/core/executor) and the [Query Manual](/en/query/manual) for selection guidance.
+
 ## Creation and Output
 
 ```java

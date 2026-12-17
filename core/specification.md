@@ -2,6 +2,24 @@
 
 `SpecWrapper` 用链式调用构造 Spring Data JPA 的 `Specification`，条件默认按 `AND` 组合。它同时支持字段名字符串与 JPA Metamodel 属性两种写法。
 
+## 适用场景
+
+- 后台列表需要运行时动态条件，并伴随连表、`OR` 分组或 fetch join。
+- 查询条件直接来自带 `@QueryCondition` 的查询参数对象，希望一行 `apply(param)` 完成解析。
+- 连表后需要自动 `distinct` 与去重计数，避免分页重复和总数偏大。
+
+## 快速上手
+
+```java
+Specification<Order> spec = SpecWrapper.create(Order.class)
+        .apply(queryParam)
+        .join("orderProducts")
+        .like("orderProducts.productName", "机械")
+        .toSpecification();
+```
+
+配合 `JpaPlusSpecExecutor` 使用可获得自动过滤链与去重计数，见 [Specification 执行器](/core/executor)；完整选型说明见 [查询手册](/query/manual)。
+
 ## 创建与输出
 
 ```java

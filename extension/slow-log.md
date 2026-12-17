@@ -2,6 +2,26 @@
 
 `@SlowLog` 在方法耗时达到阈值时输出 WARN 日志，用于快速定位接口或批处理的性能问题。
 
+## 使用场景
+
+- 排查偶发慢接口，希望超过阈值时自动在日志中给出类名、方法名与耗时。
+- 批处理、导出等长耗时方法需要单独设置告警阈值。
+- 需要定位到具体 SQL 时，配合本页下方的慢 SQL 日志一起使用。
+
+## 前置条件
+
+需要引入扩展模块：
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
+
+切面默认启用，可通过 `neopen.extension.slow-log.enabled=false` 关闭。
+
 ## 用法
 
 ```java

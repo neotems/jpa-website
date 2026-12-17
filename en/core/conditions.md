@@ -2,6 +2,31 @@
 
 `@QueryCondition` declares fields of a query parameter object as query conditions; a single declaration can be reused in `SpecWrapper`, `HqlWrapper` and `SqlWrapper`.
 
+## When to use
+
+- Admin list endpoints with many optional parameters that should be passed straight to the query builder without lots of `if (x != null)` checks.
+- The same query parameter object is reused across JPA Criteria, HQL and native SQL implementations.
+- Several fields should belong to one group and be searched with `OR` inside that group.
+
+## Quick start
+
+```java
+public class OrderQueryParam {
+
+    @QueryCondition(operator = ConditionOperator.LIKE)
+    private String orderNo;
+
+    @QueryCondition
+    private String status;
+}
+
+Specification<Order> spec = SpecWrapper.create(Order.class)
+        .apply(param)
+        .toSpecification();
+```
+
+The same `param` also works with `HqlWrapper.create(Order.class).apply(param)` and `SqlWrapper.create("t_order", "o").apply(param)`.
+
 ## Annotation Attributes
 
 ```java

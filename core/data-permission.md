@@ -2,6 +2,18 @@
 
 行级数据权限把「当前用户能看到哪些行」抽象为字段集合规则，由 `DataScopes` 统一转换为查询条件并与其他条件按 `AND` 合并。
 
+## 使用场景
+
+- 后台系统按部门、本人、区域等维度限制用户可见的数据行。
+- 希望权限条件统一追加到所有查询，而不是在每个 Service 手动拼接。
+- 定时任务、管理后台等场景需要临时跳过数据权限过滤。
+
+## 快速上手
+
+1. 注册 `DataPermissionProvider` Bean，按实体类型返回字段包含规则。
+2. 使用 `JpaPlusSpecExecutor`、`SpecWrapper.filterDeleted` 等 Criteria 查询路径时，执行器会自动追加数据权限条件。
+3. 需要跳过时使用 `@IgnoreDataScope` 或 `DataScopes.runIgnored(...)`。
+
 ## 定义提供者
 
 ```java

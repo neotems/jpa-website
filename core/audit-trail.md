@@ -2,6 +2,25 @@
 
 变更历史在实体新增、修改、删除时生成字段级的前后对比记录，通过 `AuditLogPublisher` 交给业务落库、写消息或推送到审计系统。
 
+## 使用场景
+
+- 需要追踪关键业务数据（合同、档案、配置等）每次变更的字段级前后值。
+- 审计记录要落到自己的表、消息队列或外部审计系统，而不是固定存储。
+- 需要区分「审计字段」（创建人/时间）与「变更历史」，只开启其中一项。
+
+## 快速上手
+
+1. 在实体上同时标注 `@Audited` 与 `@EntityListeners(AuditTrailListener.class)`。
+2. 注册一个 `AuditLogPublisher` Bean，决定变更记录写到哪里（可用 `AsyncAuditLogPublisher` 避免阻塞业务事务）。
+3. 通过 `neopen.jpa.audit.trail-enabled` 或 `AuditTrails.setEnabled(...)` 控制开关，测试时可通过 `AuditTrails.setPublisher(...)` 注入内存发布者。
+
+```java
+@Bean
+public AuditLogPublisher auditLogPublisher(AuditLogRepository repository) {
+    return entry -> repository.save(AuditLogEntity.from(entry));
+}
+```
+
 ## 声明实体
 
 ```java

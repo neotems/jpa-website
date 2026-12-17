@@ -2,6 +2,18 @@
 
 PostgreSQL `jsonb` is a good fit for dynamic extension fields. `spring-boot-jpa-plus` needs no extra wrapper: use Hibernate 6 JSON mapping directly. This page shows the recommended mapping and query patterns.
 
+## When to use
+
+- Variable-structure extension attributes (order metadata, user settings) that also need JSON queries.
+- A PostgreSQL project that wants Hibernate 6 native JSON mapping without extra dependencies.
+- Understanding how JSONB fields interact with field encryption and desensitization.
+
+## Quick start
+
+1. Use `Map`, `List` or a custom POJO for the entity field and annotate it with `@JdbcTypeCode(SqlTypes.JSON)`.
+2. Use the `jsonb` column type in the database.
+3. Query with HQL / native SQL following the JSON function examples on this page; complex queries are best written in native SQL.
+
 ## Entity Mapping
 
 ```java

@@ -2,6 +2,23 @@
 
 `convert` 模块的转换是**显式映射**：由业务实现转换函数，框架负责批量与分组遍历。它不依赖反射，因此字段改名、加解密、枚举翻译都可以在同一个函数里完成。
 
+## 使用场景
+
+- 查询结果需要从 Entity 转为 VO / DTO 返回前端，同时做字段改名、格式化、枚举翻译等处理。
+- 列表、分组查询需要批量转换实体，避免在每个 Service 中重复写循环与分组逻辑。
+- 希望转换过程可控、可调试，不依赖反射与字段名约定。
+
+## 快速上手
+
+1. 实现 `BaseVoService<Order, OrderVo>`（或继承 `AbstractBaseService<OrderVo, Order, OrderQueryParam>` 复用条件构建）。
+2. 重写 `baseVo(Order entity)`，在返回的转换函数中逐字段填充 VO。
+3. 单条调用 `parseVo(entity)`；列表或分组使用 `batchParseVo(...)` / `batchParseMapsVo(...)`。
+
+```java
+OrderVo vo = service.parseVo(order);
+List<OrderVo> vos = service.batchParseVo(orders);
+```
+
 ::: tip 0.9.0 变更
 转换函数式接口由 `BaseVoCommom` 重命名为 `VoConverter`，方法由 `setCommonVo` 重命名为 `convert`。升级步骤见[从 0.8 迁移到 0.9](/guide/migration-0.8-to-0.9)。
 :::

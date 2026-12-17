@@ -2,6 +2,19 @@
 
 `EncryptedFields` 与 `EncryptedFieldConverter` 对字符串字段做透明加解密，数据库只保存密文。
 
+## 使用场景
+
+- 手机号、身份证号、银行卡号等敏感字段需要以密文落库，同时业务代码按明文读写。
+- 部分字段需要支持等值查询（如按手机号查询），可使用确定性加密。
+- 需要在不中断业务的情况下轮换加密密钥。
+
+## 快速上手
+
+1. 配置加密密钥：`neopen.jpa.encryption.key`，需要轮换时改用多密钥配置 `keys` 与 `active-key-id`。
+2. 在实体字段上同时标注 `@EncryptedField` 与 `@Convert(converter = EncryptedFieldConverter.class)`。
+3. 需要等值查询的字段改用 `DeterministicEncryptedFieldConverter`，查询前把明文加密为密文再比较。
+4. 业务代码直接读写明文字段，加解密由转换器完成。
+
 ## 使用方式
 
 实体字段同时标注 `@EncryptedField` 与 `@Convert`：

@@ -2,6 +2,18 @@
 
 PostgreSQL 的 `jsonb` 适合存放结构不固定的扩展字段。`spring-boot-jpa-plus` 不需要额外封装，直接使用 Hibernate 6 的 JSON 类型映射即可；本页给出推荐写法与常见查询方式。
 
+## 使用场景
+
+- 业务需要保存可变结构的扩展属性（如订单扩展信息、用户配置），同时希望按 JSON 字段查询。
+- 项目使用 PostgreSQL，且想复用 Hibernate 6 原生 JSON 映射而不引入额外依赖。
+- 需要了解 JSONB 字段与字段加密、脱敏等能力配合时的注意事项。
+
+## 快速上手
+
+1. 实体字段类型使用 `Map` / `List` / 自定义 POJO，并标注 `@JdbcTypeCode(SqlTypes.JSON)`。
+2. 数据库列类型使用 `jsonb`。
+3. 简单条件查询走 HQL / 原生 SQL，按本页示例编写 JSON 函数条件；复杂查询建议使用原生 SQL。
+
 ## 实体映射
 
 ```java

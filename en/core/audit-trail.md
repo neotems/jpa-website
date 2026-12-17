@@ -2,6 +2,25 @@
 
 Change history produces field-level before/after records when entities are created, updated, or deleted. Records are handed to an `AuditLogPublisher` for persistence, messaging, or an audit system.
 
+## When to use
+
+- Tracking field-level before/after values for every change to critical business data (contracts, archives, configuration, etc.).
+- Audit records should go to your own table, a message queue or an external audit system rather than fixed storage.
+- Distinguishing audit columns (creator/time) from change history and enabling only one of them.
+
+## Quick start
+
+1. Annotate the entity with both `@Audited` and `@EntityListeners(AuditTrailListener.class)`.
+2. Register an `AuditLogPublisher` bean deciding where records go (use `AsyncAuditLogPublisher` to avoid blocking business transactions).
+3. Control it with `neopen.jpa.audit.trail-enabled` or `AuditTrails.setEnabled(...)`; tests can inject an in-memory publisher via `AuditTrails.setPublisher(...)`.
+
+```java
+@Bean
+public AuditLogPublisher auditLogPublisher(AuditLogRepository repository) {
+    return entry -> repository.save(AuditLogEntity.from(entry));
+}
+```
+
 ## Declaring an Entity
 
 ```java

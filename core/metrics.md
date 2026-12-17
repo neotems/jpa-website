@@ -2,6 +2,26 @@
 
 `spring-boot-jpa-plus` 可选接入 Micrometer，输出数据源路由次数与慢 SQL 次数。未引入 Micrometer 的项目不会产生任何额外依赖，也不会注册相关 Bean。
 
+## 使用场景
+
+- 使用动态数据源 / 读写分离，需要观察各数据源被路由的次数。
+- 需要按语句类型统计慢 SQL 次数，并接入 Prometheus 等监控系统。
+- 只希望增加计数指标，不记录 SQL 文本，避免敏感信息进入监控。
+
+## 快速上手
+
+1. 引入 `micrometer-core`（或 `spring-boot-starter-actuator`）并确保容器中存在 `MeterRegistry`。
+2. 配置 `neopen.jpa.metrics.enabled=true` 与慢 SQL 阈值 `neopen.jpa.metrics.slow-threshold-ms`。
+3. 在监控面板查看 `jpa.plus.datasource.routes` 与 `jpa.plus.sql.slow` 两个计数器。
+
+```yaml
+neopen:
+  jpa:
+    metrics:
+      enabled: true
+      slow-threshold-ms: 1000
+```
+
 ## 开启
 
 ```yaml

@@ -1,6 +1,25 @@
 # 跨线程上下文传播
 
-`JpaPlusContext` 把当前线程上的 JPA Plus 上下文捕获为不可变快照，用于传播到线程池任务或在当前线程恢复：
+`JpaPlusContext` 把当前线程上的 JPA Plus 上下文捕获为不可变快照，用于传播到线程池任务或在当前线程恢复。
+
+## 使用场景
+
+- `@Async`、`CompletableFuture` 或自定义线程池任务中继续使用数据源路由、作用域开关或过滤跳过。
+- 请求线程中绑定了 `JpaPlusScope`，异步导出任务需要沿用同一作用域配置。
+- 希望任务结束后工作线程不残留上下文，避免线程池复用导致串数据。
+
+## 快速上手
+
+1. 线程池设置 `JpaPlusContextTaskDecorator`（或将自动配置注册的 `TaskDecorator` Bean 注入线程池）。
+2. 任务提交时自动捕获提交线程的上下文，执行结束后恢复工作线程原状态。
+3. 手动提交任务时也可以使用 `JpaPlusContext.capture()` 获取快照，再通过 `run` / `call` 执行。
+
+```java
+JpaPlusContext snapshot = JpaPlusContext.capture();
+executor.submit(() -> snapshot.run(() -> repository.findAll(spec)));
+```
+
+以下为可传播的上下文明细：
 
 | 上下文 | 说明 |
 | --- | --- |

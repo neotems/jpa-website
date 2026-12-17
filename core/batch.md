@@ -2,6 +2,25 @@
 
 `BatchOperation` 按批次执行 `flush` 与 `clear`，避免大批量写入时持久化上下文持续膨胀。
 
+## 使用场景
+
+- 数据导入、初始化、补数等一次写入大量实体的任务。
+- 需要按业务键批量新增或更新的同步任务（`upsertAll`）。
+- 批量写入时出现内存持续增长或一级缓存过大，需要在每批之后清空持久化上下文。
+
+## 快速上手
+
+1. 在事务中调用 `BatchOperation.persistAll` / `mergeAll` / `removeAll`。
+2. 根据数据量指定 `batchSize`，缺省使用配置项 `neopen.jpa.batch-size`（默认 500）。
+3. 批量方法只负责分批 `flush` / `clear`，不提交事务，由调用方决定提交或回滚。
+
+```java
+@Transactional
+public void importOrders(List<Order> orders) {
+    BatchOperation.persistAll(entityManager, orders, 500);
+}
+```
+
 ## 方法
 
 | 方法 | 说明 |

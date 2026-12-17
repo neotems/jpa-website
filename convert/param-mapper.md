@@ -2,6 +2,27 @@
 
 `ParamMapper` 把请求参数对象映射到实体，用于创建与部分更新。它与 Entity → VO 的转换是两套独立 API，方向与用途都不同。
 
+## 使用场景
+
+- 新增接口需要把请求参数对象（`OrderParam`）转为实体并落库，字段名遵循忽略大小写与下划线的匹配规则。
+- 更新接口只传部分字段，希望 `null` 字段保留实体原值，避免覆盖已有数据。
+- 参数字段与实体字段命名不一致，或需要用外键 ID 设置关联引用、需要拒绝未匹配字段。
+
+## 快速上手
+
+1. 定义参数对象，按需用 `@ParamField`、`@ParamIgnore`、`@ParamReference` 声明映射关系。
+2. 新增：调用 `ParamMapper.toEntity(param, Order.class)`；需要关联引用时传入 `EntityManager`，需要默认值时传入 `Supplier`。
+3. 更新：先查出实体，再调用 `ParamMapper.apply(param, entity)`，最后保存。
+4. 需要严格校验、空值策略、字段重命名等能力时改用 `ParamMapper.mapper(...)`。
+
+```java
+Order order = ParamMapper.toEntity(param, Order.class);
+orderRepository.save(order);
+
+Order existing = orderRepository.findById(id).orElseThrow();
+ParamMapper.apply(param, existing);
+```
+
 ## 方法
 
 | 方法 | 说明 |

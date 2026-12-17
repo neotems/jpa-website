@@ -1,6 +1,25 @@
 # Cross-Thread Context Propagation
 
-`JpaPlusContext` captures the JPA Plus context of the current thread as an immutable snapshot, so it can be propagated to thread-pool tasks or restored on the current thread:
+`JpaPlusContext` captures the JPA Plus context of the current thread as an immutable snapshot, so it can be propagated to thread-pool tasks or restored on the current thread.
+
+## When to use
+
+- Continuing to use data source routing, scope switches or filter skipping inside `@Async`, `CompletableFuture` or custom thread-pool tasks.
+- An async export task that should reuse the `JpaPlusScope` bound on the request thread.
+- Preventing context leaks when a thread pool is reused after a task finishes.
+
+## Quick start
+
+1. Set `JpaPlusContextTaskDecorator` on the thread pool (or inject the auto-configured `TaskDecorator` bean into it).
+2. Context is captured from the submitting thread when the task is submitted and restored on the worker thread after execution.
+3. For manual submission, call `JpaPlusContext.capture()` and execute through `run` / `call`.
+
+```java
+JpaPlusContext snapshot = JpaPlusContext.capture();
+executor.submit(() -> snapshot.run(() -> repository.findAll(spec)));
+```
+
+The propagated contexts are:
 
 | Context | Description |
 | --- | --- |

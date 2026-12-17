@@ -2,6 +2,19 @@
 
 `EncryptedFields` and `EncryptedFieldConverter` transparently encrypt and decrypt string fields, so the database stores only ciphertext.
 
+## When to use
+
+- Phone numbers, ID cards, bank cards and similar fields must be stored as ciphertext while business code still reads/writes plaintext.
+- Some fields must support equality queries (for example lookup by phone) via deterministic encryption.
+- Encryption keys need to be rotated without interrupting the business.
+
+## Quick start
+
+1. Configure `neopen.jpa.encryption.key`; for rotation use the multi-key `keys` and `active-key-id`.
+2. Annotate the entity field with `@EncryptedField` and `@Convert(converter = EncryptedFieldConverter.class)`.
+3. For equality-query fields use `DeterministicEncryptedFieldConverter` and encrypt plaintext before comparing.
+4. Business code works with plaintext values; the converter handles encryption and decryption.
+
 ## Usage
 
 Annotate an entity field with both `@EncryptedField` and `@Convert`:

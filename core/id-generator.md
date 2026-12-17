@@ -2,6 +2,51 @@
 
 `SnowflakeIdGenerator` 生成递增、全局唯一的 64 位 ID，适合作为数据库主键。
 
+## 使用场景
+
+- 使用 `bigint` 主键，希望在应用层生成全局唯一、趋势递增的 ID，不依赖数据库自增。
+- 分库分表、多实例部署，需要避免各实例产生相同主键。
+- 需要在落库前就拿到 ID（例如先返回订单号，再异步写入）。
+
+## 快速上手
+
+`SnowflakeIdGenerator` 不会被自动配置为 Bean，需要在配置类中按实例角色注册为单例：
+
+```java
+@Configuration
+public class IdConfig {
+
+    @Bean
+    public SnowflakeIdGenerator snowflakeIdGenerator() {
+        // 同一集群内每个实例的 (dataCenterId, workerId) 必须唯一
+        return new SnowflakeIdGenerator(1, 1);
+    }
+}
+```
+
+业务侧在创建实体时生成主键：
+
+```java
+@Service
+public class OrderService {
+
+    private final SnowflakeIdGenerator idGenerator;
+    private final OrderRepository orderRepository;
+
+    public OrderService(SnowflakeIdGenerator idGenerator,
+                        OrderRepository orderRepository) {
+        this.idGenerator = idGenerator;
+        this.orderRepository = orderRepository;
+    }
+
+    public Order create(OrderParam param) {
+        Order order = ParamMapper.toEntity(param, Order.class);
+        order.setId(idGenerator.nextId());
+        return orderRepository.save(order);
+    }
+}
+```
+
 ## 结构
 
 | 部分 | 位数 | 说明 |

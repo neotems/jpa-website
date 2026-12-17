@@ -2,6 +2,9 @@
 
 `HqlWrapper` 负责构造条件与排序，`JpaPlusHqlExecutor` 负责执行、分页与统计。所有参数都通过 JPA 命名参数绑定，不参与语句拼接。
 
+::: tip 查询选型与完整示例见 [查询手册](/query/manual)。
+:::
+
 ## 能力范围
 
 - 链式构造 `where` 与 `order by`，减少手写 HQL 字符串

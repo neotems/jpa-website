@@ -180,6 +180,7 @@ For the full list of properties, see [Configuration](/en/reference/configuration
 
 ## Next steps
 
+- [Query Manual](/en/query/manual) (approach selection and complete examples)
 - [DAO and CRUD](/en/core/dao)
 - [Specification builder](/en/core/specification)
 - [HQL queries](/en/query/hql)

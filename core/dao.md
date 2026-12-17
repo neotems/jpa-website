@@ -2,6 +2,38 @@
 
 `core` 提供通用数据访问抽象，用于替代在多个 Service 中重复出现的 `EntityManager` 样板代码。它不替代 `JpaRepository`，两者可以并存。
 
+## 适用场景
+
+- 单表 CRUD 与「运行时拼接条件的列表 / 分页查询」，不想手写 Criteria 样板代码。
+- 项目已经使用 `JpaRepository`，只需要一个轻量的动态条件查询入口，不增加新的实体管理方式。
+- 希望以最少依赖（仅 `starter`）完成数据访问，不引入 HQL / SQL 构建器。
+
+## 快速上手
+
+1. 继承 `AbstractJpaPlusDao` 得到当前实体的 DAO（示例见下一节）。
+2. 在 Service 中注入 DAO，用 `QueryWrapper` 描述动态条件。
+3. 普通保存、删除、分页直接调用 DAO 方法；需要逻辑删除时改用 `LogicDeletes` 或 `JpaPlusSpecExecutor`。
+
+```java
+@Service
+public class OrderService {
+
+    private final OrderDao orderDao;
+
+    public OrderService(OrderDao orderDao) {
+        this.orderDao = orderDao;
+    }
+
+    public Page<Order> page(String status, String keyword, Pageable pageable) {
+        QueryWrapper<Order> wrapper = new QueryWrapper<Order>()
+                .eq("status", status)
+                .like("orderNo", keyword);
+
+        return orderDao.findPage(wrapper, pageable);
+    }
+}
+```
+
 ## JpaPlusDao
 
 `io.github.neopen.core.persistence.dao.JpaPlusDao<T, ID>` 定义通用数据访问契约：

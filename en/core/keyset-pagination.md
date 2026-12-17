@@ -2,6 +2,26 @@
 
 `KeysetPageParams`, `KeysetCursor`, and `KeysetPage` provide keyset pagination. Instead of `OFFSET`, the query starts from the sort values and primary key of the last row on the previous page, generating a `(sort_key, id) > (?, ?)` condition. It fits deep pagination, infinite scrolling, and large exports.
 
+## When to use
+
+- Mobile pull-to-refresh / infinite scrolling where only the next page is needed and total pages are not required.
+- Very large datasets and deep pages where `OFFSET` paging becomes slow.
+- Data is still being inserted or deleted while paging and results must stay stable without duplicates or gaps.
+
+## Quick start
+
+1. Build the first page parameter with `KeysetPageParams.builder().size(20).sort(Sort.by("createTime").descending()).build()`.
+2. Call `JpaPlusSpecExecutor#keyset(spec, params)` to get a `KeysetPage<T>`.
+3. Return `page.getContent()` and `page.getNextCursor().encode()`; for the next page decode the client-supplied cursor into `cursor(...)`; `hasNext() == false` means no more pages.
+
+```java
+KeysetPageParams first = KeysetPageParams.builder()
+        .size(20)
+        .sort(Sort.by("createTime").descending())
+        .build();
+KeysetPage<Order> page = executor.keyset(spec, first);
+```
+
 ```java
 KeysetPageParams params = KeysetPageParams.builder()
         .size(20)

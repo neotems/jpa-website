@@ -2,6 +2,18 @@
 
 Row-level data permission abstracts "which rows a user can see" into field-set rules. `DataScopes` converts them into query conditions and combines them with existing conditions using `AND`.
 
+## When to use
+
+- Admin systems restricting visible rows by department, owner, region or similar dimensions.
+- Permission conditions should be appended uniformly to all queries instead of manually in every service.
+- Scheduled jobs or admin consoles occasionally need to bypass data permission filtering.
+
+## Quick start
+
+1. Register a `DataPermissionProvider` bean returning field containment rules per entity type.
+2. Criteria query paths such as `JpaPlusSpecExecutor` append data permission conditions automatically.
+3. To skip, use `@IgnoreDataScope` or `DataScopes.runIgnored(...)`.
+
 ## Defining a Provider
 
 ```java

@@ -2,6 +2,38 @@
 
 `core` provides a generic data access abstraction that replaces the `EntityManager` boilerplate repeated across multiple services. It does not replace `JpaRepository`; the two can coexist.
 
+## When to use
+
+- Single-table CRUD and runtime-composed list/paged queries without hand-writing Criteria boilerplate.
+- A project already using `JpaRepository` that only needs a lightweight dynamic query entry point.
+- Data access with minimal dependencies (`starter` only), without the HQL / SQL builders.
+
+## Quick start
+
+1. Extend `AbstractJpaPlusDao` to get a DAO for the entity (see the next section).
+2. Inject the DAO into a service and describe dynamic conditions with `QueryWrapper`.
+3. Use DAO methods directly for save, delete and paging; for logical deletion use `LogicDeletes` or `JpaPlusSpecExecutor`.
+
+```java
+@Service
+public class OrderService {
+
+    private final OrderDao orderDao;
+
+    public OrderService(OrderDao orderDao) {
+        this.orderDao = orderDao;
+    }
+
+    public Page<Order> page(String status, String keyword, Pageable pageable) {
+        QueryWrapper<Order> wrapper = new QueryWrapper<Order>()
+                .eq("status", status)
+                .like("orderNo", keyword);
+
+        return orderDao.findPage(wrapper, pageable);
+    }
+}
+```
+
 ## JpaPlusDao
 
 `io.github.neopen.core.persistence.dao.JpaPlusDao<T, ID>` defines the generic data access contract:

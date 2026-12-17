@@ -180,6 +180,7 @@ neopen:
 
 ## 下一步
 
+- [查询手册](/query/manual)（按场景选型与完整示例）
 - [DAO 与 CRUD](/core/dao)
 - [Specification 构建器](/core/specification)
 - [HQL 查询](/query/hql)

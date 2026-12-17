@@ -2,6 +2,27 @@
 
 `JpaPlusSpecExecutor` 集中处理 `Specification` 查询的分页、切片、计数与 fetch join 分页，避免每个 Repository 重复实现计数逻辑。
 
+## 适用场景
+
+- 使用 `SpecWrapper` / `Specification` 做动态查询，需要配套的分页、计数、切片与删除能力。
+- 连表查询需要 `countDistinct` 保证总数准确，或 fetch join 分页必须走数据库侧分页。
+- 大数据量导出需要事务内流式读取（`stream`）或分批消费（`forEachBatch`）。
+- 希望自动追加逻辑删除、租户与数据权限条件，而不想每个 Repository 重复实现。
+
+## 快速上手
+
+```java
+JpaPlusSpecExecutor<Order> executor =
+        JpaPlusSpecExecutor.of(entityManager, Order.class);
+
+Page<Order> page = executor.findPage(
+        SpecWrapper.create(Order.class).like("orderNo", "DS").toSpecification(),
+        PageRequest.of(0, 10, Sort.by("id").descending())
+);
+```
+
+执行器直接用 `EntityManager` 创建，不需要 Repository 继承 `JpaSpecificationExecutor`，两种方式可以并存。
+
 ## 创建
 
 ```java

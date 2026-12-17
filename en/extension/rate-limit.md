@@ -2,7 +2,23 @@
 
 `@RateLimit` performs rate limiting in local memory based on Guava `RateLimiter`, suitable for protecting APIs in single-instance services.
 
+## When to use
+
+- Submission, verification-code or export endpoints in a single-instance service that need per-interval limits.
+- Rate limiting per user, IP or other dimension via expressions referencing method arguments.
+- For multi-instance or cluster-wide quotas, switch to a distributed solution such as Redis.
+
 ## Prerequisites
+
+Add the extension module:
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
 
 ```yaml
 neopen:

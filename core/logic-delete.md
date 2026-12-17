@@ -2,6 +2,19 @@
 
 逻辑删除通过实体字段注解实现：标注字段为 `false` 表示未删除，查询侧统一追加过滤，写侧提供标记方法。
 
+## 使用场景
+
+- 业务数据删除后需要保留记录以便恢复或审计，不希望真正物理删除。
+- 查询时自动过滤已删除数据，避免每个查询都手写 `deleted = false`。
+- 删除父记录时需要级联标记子记录，或需要恢复已删除记录。
+
+## 快速上手
+
+1. 在实体删除标记字段上标注 `@LogicDelete`（`Boolean` 字段默认 `false` 表示未删除）。
+2. 使用 `LogicDeletes.deleteById` / `delete` 执行删除，用 `LogicDeletes.restoreById` 恢复。
+3. 使用 `JpaPlusSpecExecutor` 查询时自动追加过滤；使用 `SpecWrapper` 时调用 `.filterDeleted()`。
+4. 全局开关为 `neopen.jpa.logic-delete.enabled`，需要读取已删除数据时可临时关闭或使用作用域。
+
 ## 声明
 
 ```java

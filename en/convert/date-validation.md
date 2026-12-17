@@ -2,6 +2,21 @@
 
 `@DateStrValid` and `@DateStrFormat` validate date strings in request parameters before a business method runs, so each endpoint does not need to repeat parsing and format checks.
 
+## When to use
+
+- Endpoints accepting date parameters as strings (for example `yyyy-MM-dd`) that should reject malformed input before entering the method.
+- Distinguishing required dates from optional ones, skipping format validation when an optional value is empty.
+- Recursively validating date fields nested in collections, maps or superclass objects.
+
+## Quick start
+
+1. Add `starter` (includes `convert` and auto-configuration).
+2. Annotate parameter fields with `@DateStrFormat(value = "yyyy-MM-dd", required = true)`.
+3. Annotate the controller method or class with `@DateStrValid`.
+4. Invalid values throw `JpaPlusException`, which your global exception handler can translate into an error response.
+
+No aspect registration is needed; auto-configuration enables it whenever the `convert` module is present.
+
 ## Annotations
 
 | Annotation | Target | Description |

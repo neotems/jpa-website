@@ -2,6 +2,26 @@
 
 `spring-boot-jpa-plus` optionally integrates with Micrometer to expose data source routing counts and slow SQL counts. Projects without Micrometer get no extra dependency and no extra beans.
 
+## When to use
+
+- Using dynamic data sources / read-write splitting and wanting to observe routing counts per data source.
+- Counting slow SQL by statement type and shipping the metrics to Prometheus or another monitoring system.
+- Adding counters only, without recording SQL text, so sensitive data stays out of monitoring.
+
+## Quick start
+
+1. Add `micrometer-core` (or `spring-boot-starter-actuator`) and make sure a `MeterRegistry` bean exists.
+2. Set `neopen.jpa.metrics.enabled=true` and configure `neopen.jpa.metrics.slow-threshold-ms`.
+3. View the `jpa.plus.datasource.routes` and `jpa.plus.sql.slow` counters in your dashboard.
+
+```yaml
+neopen:
+  jpa:
+    metrics:
+      enabled: true
+      slow-threshold-ms: 1000
+```
+
 ## Enable
 
 ```yaml

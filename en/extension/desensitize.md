@@ -2,6 +2,37 @@
 
 Data desensitization lives in the `extension` module and offers two ways to use it: mask object fields in place, or let fastjson2 desensitize automatically when serializing JSON.
 
+## When to use
+
+- Endpoints returning user view objects whose phone, ID card or bank card fields must not appear in plain text.
+- One VO reused by internal and external endpoints where masking should only happen on output, without changing stored data.
+- One-off masking of objects before exporting or logging.
+
+## Prerequisites
+
+Add the extension module:
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
+
+## Quick start
+
+1. Annotate sensitive fields with `@Desensitize(type = DesensitizeType.PHONE)` etc.
+2. Choose how it takes effect:
+   - call `Desensitizes.apply(view)` to mask the object in place;
+   - pass `new DesensitizeValueFilter()` when serializing with fastjson2;
+   - enable `DesensitizeModule` for Jackson so Spring MVC masks automatically.
+
+```java
+UserView masked = Desensitizes.apply(userView);
+String json = JSON.toJSONString(userView, new DesensitizeValueFilter());
+```
+
 ## Annotating fields
 
 ```java

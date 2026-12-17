@@ -2,6 +2,25 @@
 
 Auditing fields are automatically populated by entity listeners during persistence, so you do not need to write `setCreateTime` manually in every Service.
 
+## When to use
+
+- Business tables need consistent created/updated timestamps and operators without manual assignment in every service.
+- The current operator comes from the login context and should be provided through one `AuditorProvider`.
+- Historical imports or maintenance jobs need to disable auditing temporarily.
+
+## Quick start
+
+1. Annotate entity fields with `@CreatedAt`, `@UpdatedAt`, `@CreatedBy`, `@UpdatedBy`.
+2. Register `@EntityListeners(AuditListener.class)` on the entity.
+3. Register an `AuditorProvider` bean for the operator, or set the fixed value `neopen.jpa.audit.auditor`.
+
+```java
+@Bean
+public AuditorProvider auditorProvider() {
+    return () -> SecurityContextHolder.currentUsername();
+}
+```
+
 ## Declaration
 
 ```java

@@ -2,6 +2,26 @@
 
 `@SlowLog` outputs a WARN log when a method's elapsed time reaches the threshold, helping to quickly locate performance issues in APIs or batch processing.
 
+## When to use
+
+- Investigating occasional slow endpoints and wanting automatic log entries with class, method and elapsed time above a threshold.
+- Long-running batch or export methods that need their own threshold.
+- Combined with the slow SQL logging below when you need to pinpoint specific SQL statements.
+
+## Prerequisites
+
+Add the extension module:
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
+
+The aspect is enabled by default and can be disabled with `neopen.extension.slow-log.enabled=false`.
+
 ## Usage
 
 ```java

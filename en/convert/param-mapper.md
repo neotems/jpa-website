@@ -2,6 +2,27 @@
 
 `ParamMapper` maps a request parameter object onto an entity for creation and partial updates. It is a separate API from Entity → VO conversion, with a different direction and purpose.
 
+## When to use
+
+- Create endpoints that turn a request parameter object (`OrderParam`) into an entity, matching names case-insensitively and ignoring underscores.
+- Update endpoints receiving only some fields, where `null` fields should keep the entity's existing values.
+- Parameter fields named differently from entities, foreign-key IDs that should become entity references, or rejecting unknown fields.
+
+## Quick start
+
+1. Define the parameter object and declare mappings with `@ParamField`, `@ParamIgnore` and `@ParamReference` as needed.
+2. Create: call `ParamMapper.toEntity(param, Order.class)`; pass an `EntityManager` for references or a `Supplier` for defaults.
+3. Update: load the entity first, call `ParamMapper.apply(param, entity)`, then save.
+4. For strict mode, null policy or renaming, use `ParamMapper.mapper(...)`.
+
+```java
+Order order = ParamMapper.toEntity(param, Order.class);
+orderRepository.save(order);
+
+Order existing = orderRepository.findById(id).orElseThrow();
+ParamMapper.apply(param, existing);
+```
+
 ## Methods
 
 | Method | Description |

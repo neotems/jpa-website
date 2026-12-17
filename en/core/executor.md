@@ -2,6 +2,27 @@
 
 `JpaPlusSpecExecutor` centralizes pagination, slicing, counting and fetch join pagination for `Specification` queries, so that each repository does not need to reimplement count logic.
 
+## When to use
+
+- Using `SpecWrapper` / `Specification` for dynamic queries and needing matching paging, counting, slicing and deletion.
+- Joined queries that need `countDistinct` for accurate totals, or database-side fetch join paging.
+- Large exports that need transactional streaming (`stream`) or batch consumption (`forEachBatch`).
+- Automatic logical-delete, tenant and data-permission conditions without repeating them in each repository.
+
+## Quick start
+
+```java
+JpaPlusSpecExecutor<Order> executor =
+        JpaPlusSpecExecutor.of(entityManager, Order.class);
+
+Page<Order> page = executor.findPage(
+        SpecWrapper.create(Order.class).like("orderNo", "DS").toSpecification(),
+        PageRequest.of(0, 10, Sort.by("id").descending())
+);
+```
+
+The executor is created directly from an `EntityManager`; repositories do not need to extend `JpaSpecificationExecutor`, and both approaches can coexist.
+
 ## Creation
 
 ```java

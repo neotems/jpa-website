@@ -2,6 +2,9 @@
 
 `SqlWrapper` 构造原生 SQL，`JpaPlusSqlExecutor` 负责执行、分页与结果映射。适合需要数据库特性语法、复杂连表或手写优化语句的场景。
 
+::: tip 查询选型与完整示例见 [查询手册](/query/manual)。
+:::
+
 ## 能力范围
 
 - 链式构造 `where`、`group by`、`having`、`union`、`order by`

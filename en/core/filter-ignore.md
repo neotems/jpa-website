@@ -2,6 +2,18 @@
 
 Multi-tenancy and row-level data permission are enabled by default, so most queries should carry their filters. Login flows, scheduled jobs, data repairs and admin reports sometimes need to bypass them. `@IgnoreTenant` and `@IgnoreDataScope` provide method-level skipping.
 
+## When to use
+
+- Login or registration queries before a tenant context exists need to skip tenant filtering.
+- Scheduled jobs, data repairs or admin statistics need cross-tenant or cross-permission access.
+- A code block temporarily skips filters and restores counts automatically even on exceptions.
+
+## Quick start
+
+- Method or class level: annotate Spring bean methods with `@IgnoreTenant` / `@IgnoreDataScope`.
+- Block level: use `Tenants.runIgnored(...)` / `DataScopes.runIgnored(...)` (or `callIgnored` for return values); they balance the counter in `finally`.
+- Custom scope: use `JpaPlusScope` to bind independent switches for a specific data source.
+
 ## Annotations
 
 | Annotation | Effect | Related switch |

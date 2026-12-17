@@ -2,6 +2,23 @@
 
 `EnumValues` and `EnumValueConverter` map enum constants to the values you actually want in the database, avoiding `@Enumerated(EnumType.STRING)` writing the constant name directly.
 
+## When to use
+
+- Enum columns in the database store business codes (such as `1`, `PAID`) or legacy values that differ from enum constant names.
+- You need custom persisted values (via constant annotation or a derived method) with automatic conversion on entity reads and writes.
+- You need to convert enum values in collections or custom query parameters.
+
+## Quick start
+
+1. Annotate enum constants or a no-arg enum method with `@EnumValue` to declare persisted values.
+2. Write an `EnumValueConverter<OrderStatus>` subclass and reference it on the entity field with `@Convert`.
+3. Outside entities, call `EnumValues.toValue(...)` / `EnumValues.fromValue(...)` directly.
+
+```java
+@Convert(converter = OrderStatusConverter.class)
+private OrderStatus status;
+```
+
 ## Declaring Persisted Values
 
 Annotate enum constants with `@EnumValue`:

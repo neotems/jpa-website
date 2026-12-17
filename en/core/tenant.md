@@ -2,6 +2,19 @@
 
 Multi-tenancy combines an entity field annotation with a tenant provider: the tenant column is filled on write and filtered automatically on query, so business code never passes the tenant explicitly.
 
+## When to use
+
+- SaaS systems where tenants share tables and are isolated by a tenant column.
+- Writes should fill the current tenant and queries should filter by it automatically without omission.
+- Login, scheduled jobs or platform administration occasionally need to bypass tenant filtering.
+
+## Quick start
+
+1. Annotate the tenant field with `@TenantId` and register `@EntityListeners(TenantListener.class)` on the entity.
+2. Register a `TenantProvider` bean returning the current tenant from the login context or request header.
+3. Criteria query paths such as `JpaPlusSpecExecutor` append the tenant condition automatically; skip with `@IgnoreTenant` or `Tenants.runIgnored(...)`.
+4. Control it globally with `neopen.jpa.tenant.enabled`.
+
 ## Declaration
 
 ```java

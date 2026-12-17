@@ -2,6 +2,25 @@
 
 审计字段由实体监听器在持久化时自动填充，不需要在每个 Service 里手动写 `setCreateTime`。
 
+## 使用场景
+
+- 业务表需要统一记录创建时间、更新时间、创建人、更新人，且不想在每个 Service 中手动赋值。
+- 当前操作人来自登录上下文，希望通过 `AuditorProvider` 统一提供。
+- 历史数据导入或维护任务需要临时关闭审计字段填充。
+
+## 快速上手
+
+1. 在实体字段上标注 `@CreatedAt`、`@UpdatedAt`、`@CreatedBy`、`@UpdatedBy`。
+2. 在实体上注册 `@EntityListeners(AuditListener.class)`。
+3. 如需记录操作人，注册 `AuditorProvider` Bean，或在配置中指定固定值 `neopen.jpa.audit.auditor`。
+
+```java
+@Bean
+public AuditorProvider auditorProvider() {
+    return () -> SecurityContextHolder.currentUsername();
+}
+```
+
 ## 声明
 
 ```java

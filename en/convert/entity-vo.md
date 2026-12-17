@@ -2,6 +2,23 @@
 
 Conversion in the `convert` module is **explicit mapping**: the business implements the conversion function, and the framework handles batch and grouped traversal. It does not rely on reflection, so field renaming, encryption/decryption, and enum translation can all be done inside the same function.
 
+## When to use
+
+- Query results must be converted from entities to VOs / DTOs for the frontend, with field renaming, formatting or enum translation.
+- Lists and grouped queries need batched conversion instead of loops and grouping logic repeated in every service.
+- The conversion should stay explicit, controllable and debuggable, without relying on reflection or naming conventions.
+
+## Quick start
+
+1. Implement `BaseVoService<Order, OrderVo>` (or extend `AbstractBaseService<OrderVo, Order, OrderQueryParam>` to reuse condition building).
+2. Override `baseVo(Order entity)` and fill the VO field by field inside the returned function.
+3. Call `parseVo(entity)` for one item, or `batchParseVo(...)` / `batchParseMapsVo(...)` for lists and groups.
+
+```java
+OrderVo vo = service.parseVo(order);
+List<OrderVo> vos = service.batchParseVo(orders);
+```
+
 ::: tip Changed in 0.9.0
 The conversion functional interface `BaseVoCommom` is renamed to `VoConverter`, and its method `setCommonVo` is renamed to `convert`. See [Migrating 0.8 → 0.9](/en/guide/migration-0.8-to-0.9) for upgrade steps.
 :::

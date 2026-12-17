@@ -2,6 +2,18 @@
 
 `@Idempotent` performs duplicate-submission validation before method execution through an aspect, supporting both a one-time token mode and a business key mode.
 
+## When to use
+
+- Order creation, payment callbacks and similar endpoints where double clicks or network retries must not create duplicate work.
+- Deduplicating by business key (order number, transaction number, etc.) within a time window and rejecting repeats.
+- One-time token validation on forms to prevent duplicate submissions and replays.
+
+## Quick start
+
+1. Add the extension module and keep `neopen.extension.idempotent.enabled` on.
+2. Annotate a public method of a Spring bean with `@Idempotent(required = true, key = "#orderNo", ttl = 30)`.
+3. Rejected requests throw the corresponding exception, which your exception handler can turn into a response; see the two modes below.
+
 ## Prerequisites
 
 The extension module must be included and kept enabled in configuration:

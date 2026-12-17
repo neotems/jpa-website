@@ -2,6 +2,40 @@
 
 `TreeUtils` converts a flat list of parent-child relationships into a tree, without depending on an entity base class or specific field names.
 
+## When to use
+
+- Menu, department or category data with a `parentId` column that should be assembled in memory after a single query.
+- APIs that return nested `children` without recursive database queries per level.
+- Existing entities that should not inherit an extra base class or rename fields just to build a tree.
+
+## Complete example
+
+Query the flat list once, then hand it to `TreeUtils`:
+
+```java
+@Service
+public class MenuService {
+
+    private final MenuRepository menuRepository;
+
+    public MenuService(MenuRepository menuRepository) {
+        this.menuRepository = menuRepository;
+    }
+
+    public List<Menu> tree() {
+        List<Menu> menus = menuRepository.findAll(Sort.by("sortOrder"));
+        return TreeUtils.build(
+                menus,
+                Menu::getId,
+                Menu::getParentId,
+                Menu::setChildren
+        );
+    }
+}
+```
+
+Return the result of `tree()` from the endpoint; `build` resets existing `children` and attaches nodes in input order.
+
 ## Usage
 
 ```java

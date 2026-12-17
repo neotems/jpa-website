@@ -2,6 +2,9 @@
 
 `HqlWrapper` builds conditions and sorting, and `JpaPlusHqlExecutor` handles execution, pagination and counting. All parameters are bound through JPA named parameters and never take part in statement concatenation.
 
+::: tip See the [Query Manual](/en/query/manual) for approach selection and complete examples.
+:::
+
 ## Capabilities
 
 - Chained construction of `where` and `order by`, which removes most hand-written HQL strings

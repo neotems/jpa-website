@@ -2,6 +2,27 @@
 
 `ResultMapper` 把查询结果的列映射到 DTO，用于只返回部分字段的列表与分页场景。列别名与 DTO 属性名按忽略大小写、忽略下划线的规则匹配。
 
+## 使用场景
+
+- 列表、下拉选项或报表只需要实体的少数字段，避免查询并加载完整实体。
+- 原生 SQL / HQL 的查询结果需要映射成扁平 DTO，字段名与列别名规则不一致。
+- 分页接口希望直接用 DTO 返回当前页数据，同时自动统计总数。
+
+## 快速上手
+
+1. 定义带无参构造器和 getter / setter 的 DTO，属性名与查询别名对应。
+2. 用 `JpaPlusSqlExecutor` 或 `JpaPlusHqlExecutor` 的 `queryForDtoList` / `queryForDtoPage` 直接查询。
+3. 也可以手动用 `ResultMapper.mapRow(row, OrderSummary.class)` 映射单行结果。
+
+```java
+List<OrderSummary> list = new JpaPlusSqlExecutor(entityManager).queryForDtoList(
+        "select id, order_no as orderNo, total_amount as totalAmount"
+                + " from t_order where status = :status",
+        Map.of("status", "PAID"),
+        OrderSummary.class
+);
+```
+
 ## 别名匹配规则
 
 `order_no`、`orderNo`、`ORDER_NO` 都会命中 `orderNo` 属性。

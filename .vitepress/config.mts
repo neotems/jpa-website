@@ -28,7 +28,7 @@ export default defineConfig({
                 nav: [
                     { text: 'Guide', link: '/en/guide/getting-started' },
                     { text: 'Core', link: '/en/core/dao' },
-                    { text: 'Query Builders', link: '/en/query/hql' },
+                    { text: 'Query Manual', link: '/en/query/manual' },
                     {
                         text: 'Convert & Extend',
                         link: '/en/convert/entity-vo'
@@ -145,8 +145,12 @@ export default defineConfig({
                         ]
                     },
                     {
-                        text: 'Query Builders',
+                        text: 'Query Manual',
                         items: [
+                            {
+                                text: 'Query Manual',
+                                link: '/en/query/manual'
+                            },
                             { text: 'HQL Queries', link: '/en/query/hql' },
                             { text: 'Native SQL', link: '/en/query/sql' }
                         ]
@@ -257,7 +261,7 @@ export default defineConfig({
         nav: [
             { text: '指南', link: '/guide/getting-started' },
             { text: '核心能力', link: '/core/dao' },
-            { text: '查询构建器', link: '/query/hql' },
+            { text: '查询手册', link: '/query/manual' },
             { text: '转换与扩展', link: '/convert/entity-vo' },
             { text: '参考', link: '/reference/configuration' },
             { text: '版本发布', link: '/version' }
@@ -305,8 +309,9 @@ export default defineConfig({
                 ]
             },
             {
-                text: '查询构建器',
+                text: '查询手册',
                 items: [
+                    { text: '查询手册', link: '/query/manual' },
                     { text: 'HQL 查询', link: '/query/hql' },
                     { text: '原生 SQL 查询', link: '/query/sql' }
                 ]

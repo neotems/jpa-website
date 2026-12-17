@@ -2,6 +2,31 @@
 
 `@QueryCondition` 把查询参数对象的字段声明为查询条件，一次声明即可在 `SpecWrapper`、`HqlWrapper`、`SqlWrapper` 中复用。
 
+## 使用场景
+
+- 后台列表接口参数较多，希望参数对象直接透传给查询构建器，不写大量 `if (x != null)` 判断。
+- 同一份查询参数需要在 JPA Criteria、HQL、原生 SQL 三种实现之间复用。
+- 需要把多个字段声明为同一分组，在分组内按 `OR` 搜索。
+
+## 快速上手
+
+```java
+public class OrderQueryParam {
+
+    @QueryCondition(operator = ConditionOperator.LIKE)
+    private String orderNo;
+
+    @QueryCondition
+    private String status;
+}
+
+Specification<Order> spec = SpecWrapper.create(Order.class)
+        .apply(param)
+        .toSpecification();
+```
+
+同一个 `param` 也可直接传给 `HqlWrapper.create(Order.class).apply(param)` 与 `SqlWrapper.create("t_order", "o").apply(param)`。
+
 ## 注解属性
 
 ```java

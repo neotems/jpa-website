@@ -2,6 +2,66 @@
 
 `@RetryOnOptimisticLock` 在乐观锁冲突时自动重试，适合高并发更新库存、余额等场景。
 
+## 使用场景
+
+- 库存扣减、账户余额等热点行的并发更新，实体使用 `@Version` 乐观锁。
+- 冲突概率不高，希望在冲突时短暂等待后自动重试，而不是把异常直接抛给调用方。
+- 需要每次重试都在独立事务中读取最新数据，避免脏读旧版本。
+
+## 前置条件
+
+需要引入扩展模块，并保证切面所在的类通过 Spring 代理调用：
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
+
+```yaml
+neopen:
+  extension:
+    retry:
+      enabled: true
+```
+
+## 完整示例
+
+实体需要声明 `@Version` 字段，业务方法开启事务，切面才有可识别的乐观锁冲突：
+
+```java
+@Entity
+public class Stock {
+
+    @Id
+    private Long id;
+    private int quantity;
+
+    @Version
+    private Long version;
+    // getter / setter
+}
+
+@Service
+public class StockService {
+
+    private final StockRepository stockRepository;
+
+    public StockService(StockRepository stockRepository) {
+        this.stockRepository = stockRepository;
+    }
+
+    @RetryOnOptimisticLock(maxAttempts = 3, delay = 100)
+    @Transactional
+    public void deduct(Long id, int quantity) {
+        Stock stock = stockRepository.findById(id).orElseThrow();
+        stock.setQuantity(stock.getQuantity() - quantity);
+    }
+}
+```
+
 ## 用法
 
 ```java

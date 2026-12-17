@@ -2,6 +2,27 @@
 
 `ResultMapper` maps columns of query results to DTOs, for list and pagination scenarios that return only part of the fields. Column aliases and DTO property names are matched case-insensitively and ignoring underscores.
 
+## When to use
+
+- Lists, dropdown options or reports that only need a few entity fields without loading full entities.
+- Mapping native SQL / HQL results to flat DTOs whose property names differ from column aliases.
+- Paged endpoints returning DTOs directly while still counting totals automatically.
+
+## Quick start
+
+1. Define a DTO with a no-arg constructor and getters/setters matching the query aliases.
+2. Query directly with `queryForDtoList` / `queryForDtoPage` on `JpaPlusSqlExecutor` or `JpaPlusHqlExecutor`.
+3. Or map a single row manually with `ResultMapper.mapRow(row, OrderSummary.class)`.
+
+```java
+List<OrderSummary> list = new JpaPlusSqlExecutor(entityManager).queryForDtoList(
+        "select id, order_no as orderNo, total_amount as totalAmount"
+                + " from t_order where status = :status",
+        Map.of("status", "PAID"),
+        OrderSummary.class
+);
+```
+
 ## Alias Matching Rules
 
 `order_no`, `orderNo`, and `ORDER_NO` all match the `orderNo` property.

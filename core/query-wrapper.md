@@ -2,6 +2,26 @@
 
 `QueryWrapper` 用于在不写 Criteria API 样板代码的前提下，按运行时条件组合查询。它由 `JpaPlusDao.findList` / `findPage` 消费。
 
+::: tip 适用场景
+- 后台列表的多条件筛选（状态、时间区间、关键字等），字段可选、全部按 `AND` 组合。
+- 只想用 `core` 完成动态查询，不涉及连表、`OR` 分组或子查询。
+- 需要 `OR`、连表、聚合时，请改用 [Specification 构建器](/core/specification) 或 [HQL 查询](/query/hql)。
+:::
+
+## 快速上手
+
+```java
+QueryWrapper<Order> wrapper = new QueryWrapper<Order>()
+        .eq("status", status)
+        .like("orderNo", keyword)
+        .ge("totalAmount", minAmount)
+        .between("createTime", startTime, endTime);
+
+Page<Order> page = orderDao.findPage(wrapper, pageable);
+```
+
+条件字段是实体属性名而不是数据库列名；值为 `null` 或空集合时建议在调用方忽略该条件，或改用 [注解式查询条件](/core/conditions)。
+
 ## 可用方法
 
 | 方法 | 说明 |

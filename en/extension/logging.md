@@ -2,6 +2,33 @@
 
 `@SysControllerLog` and `@SysServiceLog` add log descriptions to controller methods and service methods, and are output uniformly by `SysLogAspect`.
 
+## When to use
+
+- Recording API call descriptions, request information and client IP without polluting business code.
+- Adding a business-meaningful error log when a service method throws.
+- Needing lightweight log annotations without a full audit persistence feature (use [Change History](/en/core/audit-trail) for that).
+
+## Prerequisites
+
+The annotations live in the extension module, which must be added separately:
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
+
+Enable `SysLogAspect` explicitly as described in "Registration" below; it is not registered by auto-configuration.
+
+## Quick start
+
+1. Add `spring-boot-jpa-plus-extension`.
+2. Annotate controller or service methods with `@SysControllerLog("Create order")` / `@SysServiceLog("Create order failed")`.
+3. Register `SysLogAspect` explicitly (`@ComponentScan("io.github.neopen.extension.aspect")` or a bean declaration).
+4. Call the endpoint and check the application logs; enable `limiter.enable` only if request throttling is needed.
+
 ## Annotation attributes
 
 Both annotations have only a single `value` attribute, defaulting to an empty string, with `@Target` set to method or parameter:

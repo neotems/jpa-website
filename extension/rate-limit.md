@@ -2,7 +2,23 @@
 
 `@RateLimit` 基于 Guava `RateLimiter` 在本地内存中限流，适合单实例服务的接口保护。
 
+## 使用场景
+
+- 单实例部署的提交、发送验证码、导出等接口，需要限制单位时间内的调用次数。
+- 按用户、IP 等维度限流，维度表达式可直接引用方法参数。
+- 多实例或需要集群共享配额的场景请改用 Redis 等分布式限流方案。
+
 ## 前置条件
+
+需要引入扩展模块：
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
 
 ```yaml
 neopen:

@@ -2,6 +2,25 @@
 
 `BatchOperation` performs `flush` and `clear` in batches to prevent the persistence context from growing continuously during large batch writes.
 
+## When to use
+
+- Large imports, initialization or backfill jobs that write many entities at once.
+- Sync jobs that batch insert or update by business key (`upsertAll`).
+- Memory keeps growing or the first-level cache gets too large during batch writes, requiring the persistence context to be cleared after each batch.
+
+## Quick start
+
+1. Call `BatchOperation.persistAll` / `mergeAll` / `removeAll` inside a transaction.
+2. Specify `batchSize` per workload; the default comes from `neopen.jpa.batch-size` (500).
+3. Batch methods only `flush` / `clear` and never commit; the caller controls commit or rollback.
+
+```java
+@Transactional
+public void importOrders(List<Order> orders) {
+    BatchOperation.persistAll(entityManager, orders, 500);
+}
+```
+
 ## Methods
 
 | Method | Description |

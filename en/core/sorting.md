@@ -2,6 +2,31 @@
 
 `Sorts` parses externally supplied sort expressions into Spring Data `Sort` and validates fields and directions, preventing the frontend from passing arbitrary property names.
 
+## When to use
+
+- List endpoints accepting sort parameters such as `sort=createTime,desc` that must validate field names and directions.
+- External field names differ from entity properties and need alias mapping or an explicit whitelist.
+- Page number, page size and sort expression should be bound together from the request.
+
+## Quick start
+
+```java
+// Parse sorting only
+Sort sort = Sorts.parse("createTime,desc;id,asc", Order.class);
+PageRequest.of(0, 10, sort);
+
+// Bind paged request parameters (1-based page, sort validated against the entity)
+Pageable pageable = PageParams.builder()
+        .page(1)
+        .size(10)
+        .sort("createTime,desc")
+        .entityType(Order.class)
+        .build()
+        .toPageable();
+```
+
+See below for the full expression syntax and `PageParams` builder options.
+
 ## Methods
 
 | Method | Description |

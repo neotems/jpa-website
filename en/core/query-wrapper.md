@@ -2,6 +2,26 @@
 
 `QueryWrapper` combines queries by runtime conditions without writing Criteria API boilerplate. It is consumed by `JpaPlusDao.findList` / `findPage`.
 
+::: tip When to use
+- Multi-filter admin lists (status, time range, keyword, etc.) where fields are optional and combined with `AND`.
+- Dynamic queries using only `core`, with no joins, `OR` groups or subqueries.
+- When you need `OR`, joins or aggregation, use the [Specification Builder](/en/core/specification) or [HQL Queries](/en/query/hql) instead.
+:::
+
+## Quick start
+
+```java
+QueryWrapper<Order> wrapper = new QueryWrapper<Order>()
+        .eq("status", status)
+        .like("orderNo", keyword)
+        .ge("totalAmount", minAmount)
+        .between("createTime", startTime, endTime);
+
+Page<Order> page = orderDao.findPage(wrapper, pageable);
+```
+
+Field names are entity property names rather than database columns. For `null` values or empty collections, skip the condition in the caller or switch to [Annotation Conditions](/en/core/conditions).
+
 ## Available Methods
 
 | Method | Description |

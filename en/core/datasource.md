@@ -2,6 +2,19 @@
 
 Dynamic data sources switch connections through the `@DataSource` annotation and a thread-local context, which fits primary/replica read-write splitting and switching to a dedicated database per business area.
 
+## When to use
+
+- Primary/replica read-write splitting: writes hit the primary and read-only methods hit replicas.
+- Part of the business (reports, archive, external DB) needs its own data source switched by method or code block.
+- Different data sources need independent logical-delete, auditing or encryption switches (combined with `JpaPlusScope`).
+
+## Quick start
+
+1. Define the target data source beans and map logical names to bean names in `neopen.jpa.datasource.targets`.
+2. Enable `neopen.jpa.datasource.enabled=true` and configure `primary` plus the default read/write targets.
+3. Annotate methods or classes with `@DataSource(readOnly = true)`, or switch manually with `DataSourceContext`.
+4. Switching only affects the current thread and is restored automatically after execution.
+
 ## Enabling
 
 ```yaml

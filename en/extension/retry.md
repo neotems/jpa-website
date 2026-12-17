@@ -2,6 +2,66 @@
 
 `@RetryOnOptimisticLock` automatically retries when an optimistic lock conflict occurs, which is suitable for high-concurrency updates such as stock and balances.
 
+## When to use
+
+- Concurrent updates to hot rows such as stock deductions or account balances using `@Version` optimistic locking.
+- Conflicts are infrequent and should be retried after a short wait instead of surfacing to the caller.
+- Each retry should run in its own transaction and read the latest data.
+
+## Prerequisites
+
+Add the extension module and make sure the annotated class is called through a Spring proxy:
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
+
+```yaml
+neopen:
+  extension:
+    retry:
+      enabled: true
+```
+
+## Complete example
+
+The entity needs a `@Version` field and the business method needs a transaction so the aspect can recognize optimistic lock conflicts:
+
+```java
+@Entity
+public class Stock {
+
+    @Id
+    private Long id;
+    private int quantity;
+
+    @Version
+    private Long version;
+    // getter / setter
+}
+
+@Service
+public class StockService {
+
+    private final StockRepository stockRepository;
+
+    public StockService(StockRepository stockRepository) {
+        this.stockRepository = stockRepository;
+    }
+
+    @RetryOnOptimisticLock(maxAttempts = 3, delay = 100)
+    @Transactional
+    public void deduct(Long id, int quantity) {
+        Stock stock = stockRepository.findById(id).orElseThrow();
+        stock.setQuantity(stock.getQuantity() - quantity);
+    }
+}
+```
+
 ## Usage
 
 ```java

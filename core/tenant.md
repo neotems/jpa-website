@@ -2,6 +2,19 @@
 
 多租户通过实体字段注解 + 租户提供者实现：写入时自动填充租户字段，查询时自动追加租户条件，业务代码无需显式传租户。
 
+## 使用场景
+
+- SaaS 系统多租户共享同一套表，按租户字段实现数据隔离。
+- 希望写入自动填入当前租户、查询自动追加租户条件，避免业务遗漏。
+- 登录、定时任务、平台管理需要临时跨租户访问或跳过租户过滤。
+
+## 快速上手
+
+1. 在实体租户字段上标注 `@TenantId`，并在实体上注册 `@EntityListeners(TenantListener.class)`。
+2. 注册 `TenantProvider` Bean，从登录上下文或请求头返回当前租户。
+3. 使用 Criteria 查询路径（如 `JpaPlusSpecExecutor`）时自动追加租户条件；需要跳过时使用 `@IgnoreTenant` 或 `Tenants.runIgnored(...)`。
+4. 通过 `neopen.jpa.tenant.enabled` 控制全局开关。
+
 ## 声明
 
 ```java

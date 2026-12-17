@@ -2,6 +2,51 @@
 
 扩展模块提供 `Json`、`JsonPageConverter` 与 `JsonPageResponseFactory`，用于把分页结果包装成统一的响应结构。
 
+## 使用场景
+
+- 前后端约定固定响应结构（`success` / `code` / `message` / `data` / `count`），需要统一包装列表与分页接口。
+- 希望只替换响应工厂就能改变所有分页接口的外层结构。
+- 只想统一响应格式、不引入完整的分页框架。
+
+## 前置条件
+
+需要引入扩展模块：
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
+
+`JsonPageConverter` 由自动配置注册，注入后即可使用。
+
+## 快速上手
+
+```java
+@RestController
+@RequestMapping("/orders")
+public class OrderController {
+
+    private final OrderService orderService;
+    private final JsonPageConverter pageConverter;
+
+    public OrderController(OrderService orderService,
+                           JsonPageConverter pageConverter) {
+        this.orderService = orderService;
+        this.pageConverter = pageConverter;
+    }
+
+    @GetMapping
+    public Json<List<OrderVo>> page(OrderQueryParam param, Pageable pageable) {
+        return pageConverter.convert(
+                orderService.page(param, pageable).map(orderService::parseVo)
+        );
+    }
+}
+```
+
 ## Json 结构
 
 `Json<V>` 的字段：

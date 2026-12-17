@@ -2,6 +2,19 @@
 
 动态数据源通过 `@DataSource` 注解与线程上下文切换连接，适合主从读写分离、按业务切换到独立库等场景。
 
+## 使用场景
+
+- 主从读写分离：写操作走主库，只读方法走从库。
+- 部分业务（报表、归档、外部库）需要访问独立数据源，希望按方法或代码块切换。
+- 多数据源下需要为不同数据源设置独立的逻辑删除、审计、加密等开关（配合 `JpaPlusScope`）。
+
+## 快速上手
+
+1. 在容器中定义各目标数据源 Bean，并在 `neopen.jpa.datasource.targets` 中配置逻辑名称到 Bean 名称的映射。
+2. 设置 `neopen.jpa.datasource.enabled=true`，并配置 `primary` 与读写默认目标。
+3. 在方法或类上标注 `@DataSource(readOnly = true)`，或使用 `DataSourceContext` 手动切换。
+4. 切换只对当前线程生效，执行结束后自动恢复。
+
 ## 启用
 
 ```yaml

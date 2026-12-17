@@ -2,6 +2,37 @@
 
 脱敏能力位于 `extension` 模块，提供两种使用方式：就地处理对象字段，或交给 fastjson2 在序列化 JSON 时自动脱敏。
 
+## 使用场景
+
+- 接口需要返回用户视图对象，但手机号、身份证、银行卡等敏感字段不能明文输出。
+- 同一份 VO 在内部与外部接口间复用，希望只在序列化时脱敏，不影响数据库内容。
+- 导出或日志打印前需要批量对对象做一次性脱敏。
+
+## 前置条件
+
+需要引入扩展模块：
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-extension</artifactId>
+    <version>${version}</version>
+</dependency>
+```
+
+## 快速上手
+
+1. 在需要脱敏的字段上标注 `@Desensitize(type = DesensitizeType.PHONE)` 等类型。
+2. 选择生效方式：
+   - 直接调用 `Desensitizes.apply(view)` 就地处理对象；
+   - fastjson2 序列化时传入 `new DesensitizeValueFilter()`；
+   - Jackson 激活 `DesensitizeModule`，Spring MVC 返回对象时自动脱敏。
+
+```java
+UserView masked = Desensitizes.apply(userView);
+String json = JSON.toJSONString(userView, new DesensitizeValueFilter());
+```
+
 ## 标注字段
 
 ```java

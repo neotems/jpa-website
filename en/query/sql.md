@@ -2,6 +2,9 @@
 
 `SqlWrapper` builds native SQL, and `JpaPlusSqlExecutor` handles execution, pagination and result mapping. It fits scenarios that need database-specific syntax, complex joins or hand-written optimized statements.
 
+::: tip See the [Query Manual](/en/query/manual) for approach selection and complete examples.
+:::
+
 ## Capabilities
 
 - Chained construction of `where`, `group by`, `having`, `union` and `order by`
