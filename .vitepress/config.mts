@@ -152,7 +152,7 @@ export default defineConfig({
                         ]
                     },
                     {
-                        text: 'Convert & Extend',
+                        text: 'Conversion (convert)',
                         items: [
                             {
                                 text: 'Entity → VO',
@@ -165,7 +165,12 @@ export default defineConfig({
                             {
                                 text: 'Date Validation',
                                 link: '/en/convert/date-validation'
-                            },
+                            }
+                        ]
+                    },
+                    {
+                        text: 'Extensions (extension, optional)',
+                        items: [
                             {
                                 text: 'Idempotency',
                                 link: '/en/extension/idempotent'
@@ -307,11 +312,16 @@ export default defineConfig({
                 ]
             },
             {
-                text: '转换与扩展',
+                text: '转换（convert）',
                 items: [
                     { text: 'Entity → VO 转换', link: '/convert/entity-vo' },
                     { text: '参数 → 实体映射', link: '/convert/param-mapper' },
-                    { text: '日期字符串校验', link: '/convert/date-validation' },
+                    { text: '日期字符串校验', link: '/convert/date-validation' }
+                ]
+            },
+            {
+                text: '扩展（extension，需单独引入）',
+                items: [
                     { text: '幂等控制', link: '/extension/idempotent' },
                     { text: '接口限流', link: '/extension/rate-limit' },
                     { text: '操作日志注解', link: '/extension/logging' },

@@ -22,6 +22,44 @@
     white-space: normal;
 }
 
+.module-badge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 24px;
+    padding: 10px 14px;
+    border: 1px solid var(--vp-c-divider);
+    border-left: 3px solid var(--vp-c-brand-1);
+    border-radius: 6px;
+    background: var(--vp-c-bg-soft);
+    color: var(--vp-c-text-2);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.module-badge--extra {
+    border-left-color: var(--vp-c-warning-1);
+}
+
+.module-badge__label {
+    color: var(--vp-c-text-1);
+    font-weight: 600;
+}
+
+.module-badge__artifact {
+    font-size: 12px;
+}
+
+.module-badge__link {
+    color: var(--vp-c-brand-1);
+    font-weight: 500;
+}
+
+.module-badge__link:hover {
+    text-decoration: underline;
+}
+
 .feedback {
     margin-top: 48px;
     padding-top: 16px;
