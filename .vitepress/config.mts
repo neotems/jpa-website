@@ -245,7 +245,8 @@ export default defineConfig({
                 footer: {
                     message:
                         'Released under the Apache License 2.0 · Contact: <a href="mailto:neopen.dev@gmail.com">neopen.dev@gmail.com</a>',
-                    copyright: 'Copyright © 2026 NeoPen'
+                    copyright:
+                        '© 2026 Spring Boot JPA Plus · Maintained by the NeoPen author · Open source under the Apache-2.0 License'
                 },
 
                 sidebarMenuLabel: 'Menu',
@@ -370,7 +371,7 @@ export default defineConfig({
         footer: {
             message:
                 '基于 Apache License 2.0 发布 · 联系邮箱：<a href="mailto:neopen.dev@gmail.com">neopen.dev@gmail.com</a>',
-            copyright: 'Copyright © 2026 neopen (余一叶知秋尽)'
+            copyright: '© 2026 Spring Boot JPA Plus · 由 NeoPen 作者 维护 · 基于 Apache-2.0 许可证开源'
         },
 
         sidebarMenuLabel: '菜单',
