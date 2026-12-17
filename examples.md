@@ -10,6 +10,22 @@
 - **同一接口三种实现**：`OrderService` 与 `ProductService` 各有 JPA、HQL、原生 SQL 三套实现。
 - **0.5 新增能力**：`QueryFeatureService`、`CustomerSecretService` 与 `AuditConfiguration` 演示请求分页、union、数据源作用域、字段加密与审计操作人。
 - **0.6 新增能力**：`DocumentFeatureService` 与 `FeatureDataConfiguration` 演示多租户、行级数据权限、逻辑删除恢复、变更历史与批量 upsert。
+- **0.9 新增能力**：`LogicDeleteCascadeService` 与 `ArchiveFolder` / `ArchiveFile` 演示逻辑删除级联。
+
+## 0.9 新能力示例
+
+`LogicDeleteCascadeController` 演示逻辑删除级联，实体见 `bean/entity/ArchiveFolder`、`bean/entity/ArchiveFile`，逻辑见 `service/LogicDeleteCascadeService`：
+
+| 方法 | 路径 | 演示内容 |
+| --- | --- | --- |
+| POST | `/feature/cascade/folders?name=docs` | 新增归档目录 |
+| POST | `/feature/cascade/folders/{folderId}/files?name=a.txt` | 在目录下新增文件 |
+| DELETE | `/feature/cascade/folders/{id}` | 逻辑删除目录，并通过 `@LogicDeleteCascade` 级联标记目录下的文件 |
+| GET | `/feature/cascade/folders`、`/feature/cascade/files` | 只返回未删除的目录与文件 |
+
+- `ArchiveFolder#files` 标注 `@OneToMany(mappedBy = "folder")` 与 `@LogicDeleteCascade`，`ArchiveFile` 标注 `@LogicDelete` 并持有 `folder` 关联。
+- 删除目录返回的受影响行数只统计目录本身；被级联删除的文件在查询中自动被逻辑删除过滤隐藏。
+- 恢复目录不会自动恢复文件，需要时对 `ArchiveFile` 单独调用 `LogicDeletes.restoreById`。
 
 ## 0.6 新能力示例
 

@@ -2,18 +2,22 @@
 
 Conversion in the `convert` module is **explicit mapping**: the business implements the conversion function, and the framework handles batch and grouped traversal. It does not rely on reflection, so field renaming, encryption/decryption, and enum translation can all be done inside the same function.
 
+::: tip Changed in 0.9.0
+The conversion functional interface `BaseVoCommom` is renamed to `VoConverter`, and its method `setCommonVo` is renamed to `convert`. See [Migrating 0.8 → 0.9](/en/guide/migration-0.8-to-0.9) for upgrade steps.
+:::
+
 ## Service interface
 
 `BaseVoService<T, V>`: `T` is the entity type, `V` is the VO type.
 
 | Method | Description |
 | --- | --- |
-| `<S extends V> BaseVoCommom<T, S> baseVo(T entity)` | Returns the conversion function; the default implementation returns `(t) -> null`, **usually needs to be overridden** |
-| `<S extends T> V parseVo(S entity)` | Converts a single record, internally calls `baseVo(entity).setCommonVo(entity)` |
+| `<S extends V> VoConverter<T, S> baseVo(T entity)` | Returns the conversion function; the default implementation returns `(t) -> null`, **usually needs to be overridden** |
+| `<S extends T> V parseVo(S entity)` | Converts a single record, internally calls `baseVo(entity).convert(entity)` |
 | `<S extends T> V parseVo(S entity, Map<Object, ?> map)` | Carries map-style extended parameters, ignored by default |
 | `<S extends T> V parseVo(S entity, Object... params)` | Carries variable extended parameters, ignored by default |
 
-`BaseVoCommom<T, V>` is a functional interface whose only method is `V setCommonVo(T entity)`.
+`VoConverter<T, V>` is a functional interface whose only method is `V convert(T entity)`.
 
 ## Implementation
 
@@ -23,7 +27,7 @@ public class OrderVoService implements BaseVoService<Order, OrderVo> {
 
     @Override
     @SuppressWarnings("unchecked")
-    public <S extends OrderVo> BaseVoCommom<Order, S> baseVo(Order entity) {
+    public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
         return t -> {
             if (t == null) {
                 return null;
@@ -39,7 +43,7 @@ public class OrderVoService implements BaseVoService<Order, OrderVo> {
 }
 ```
 
-Because the return type of `baseVo` is `BaseVoCommom<T, S>` while the implementation constructs a concrete VO, an unchecked cast is required, and the caller must guarantee generic consistency.
+Because the return type of `baseVo` is `VoConverter<T, S>` while the implementation constructs a concrete VO, an unchecked cast is required, and the caller must guarantee generic consistency.
 
 Usage:
 
@@ -68,7 +72,7 @@ public class OrderServiceImpl
 
     @Override
     @SuppressWarnings("unchecked")
-    public <S extends OrderVo> BaseVoCommom<Order, S> baseVo(Order entity) {
+    public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
         return t -> (S) toVo(t);
     }
 
@@ -134,4 +138,4 @@ public class OrderVo implements Serializable {
 }
 ```
 
-`V` in `BaseVoService` and `BaseVoCommom` is an unconstrained type parameter, so DTOs, `record`s, or third-party return models can all reuse the same conversion conventions directly.
+`V` in `BaseVoService` and `VoConverter` is an unconstrained type parameter, so DTOs, `record`s, or third-party return models can all reuse the same conversion conventions directly.

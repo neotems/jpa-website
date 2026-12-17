@@ -1,9 +1,10 @@
 # Releases
 
 ::: warning Important notice
-- The current official release is **0.8.0**, available as a Maven dependency.
-- The `main` branch corresponds to the current release **0.8.0**.
-- This documentation is written for **0.8** and matches the Maven artifacts.
+- The current official release is **0.9.0**, available as a Maven dependency.
+- The `main` branch corresponds to the current release **0.9.0**.
+- This documentation is written for **0.9** and matches the Maven artifacts.
+- 0.9.0 includes 3 API renames / removals; read the [migration guide](/en/guide/migration-0.8-to-0.9) before upgrading.
 - Versions 0.5.0 and earlier do not include the multi-tenancy, data-permission, change-history and dynamic-datasource capabilities described here.
 :::
 
@@ -11,6 +12,8 @@
 
 | Version | Status | Date | Summary |
 | --- | --- | --- | --- |
+| `0.9.0` | Released | 2026-12-17 | Cascade logical deletion, 3 API naming clean-ups and release quality gates |
+| `0.8.1` | Released | 2026-12-11 | Security patch: upgrades transitive dependencies with known vulnerabilities; capabilities identical to 0.8.0 |
 | `0.8.0` | Released | 2026-12-07 | Cursor pagination, batch streaming, cross-thread context propagation and pre-release quality work |
 | `0.7.0` | Released | 2026-12-07 | Filter skipping, OR-composed rules with association paths, streaming queries, JDBC batching, Micrometer metrics and async audit publishing |
 | `0.6.0` | Released | 2026-12-06 | Multi-tenancy, row-level data permission, change history, dynamic data sources with read/write splitting, logical-delete restoration and batch upsert |
@@ -25,7 +28,7 @@
 
 ## Compatibility baseline
 
-| Item | 0.4.0 | 0.5.0 / 0.6.0 / 0.7.0 / 0.8.0 |
+| Item | 0.4.0 | 0.5.0 / 0.6.0 / 0.7.0 / 0.8.0 / 0.8.1 / 0.9.0 |
 | --- | --- | --- |
 | JDK | 17+ | 17+ |
 | Spring Boot | 3.x | 3.x |
@@ -35,7 +38,51 @@
 | Modules | core / convert / autoconfigure / starter / extension | Same as 0.4.0 |
 | Coordinates | `io.github.neopen:*` | Same as 0.4.0 |
 
-`starter` only brings in `core`, `convert` and `autoconfigure`; `extension` has to be added separately in every version.
+`starter` only brings in `core`, `convert` and `autoconfigure`; `extension` has to be added separately in every version. 0.9.0 is verified in CI on JDK 17/21 × Spring Boot 3.2–3.5 and Hibernate 6.4–6.6.
+
+## 0.9.0
+
+0.9.0 is the last feature and quality release before 1.0. While keeping the module structure, Maven coordinates and compatibility baseline unchanged, it adds cascade logical deletion, completes 3 API naming clean-ups, and provides migration notes, a deprecation policy and release quality gates.
+
+### New: cascade logical deletion
+
+| Capability | Entry point | Description |
+| --- | --- | --- |
+| Cascade declaration | `@LogicDeleteCascade` | Placed on a parent `@OneToMany(mappedBy = ...)` or `@OneToOne(mappedBy = ...)` association field |
+| Cascade deletion | `LogicDeletes#deleteById`, `deleteAllById`, `deleteAll`, plus the `JpaPlusSpecExecutor` delete methods delegating to them | Resolves child entities through `mappedBy` and recurses level by level, skipping already-deleted children and deduplicating primary keys to handle cycles |
+| Declaration validation | First metadata scan | The child entity must be annotated with `@LogicDelete`; a missing association annotation, `mappedBy`, or unresolvable target type throws `IllegalArgumentException` |
+
+The cascade only applies to write-side logical deletion: it runs JPQL bulk updates, does not trigger lifecycle callbacks, and does not append tenant or data-permission conditions. The return value counts only the current entity; restore and physical deletion do not cascade. See [Logical Deletion](/en/core/logic-delete#cascade-logical-deletion).
+
+### Breaking changes
+
+| Item | 0.8.x | 0.9.0 |
+| --- | --- | --- |
+| Conversion interface | `BaseVoCommom<T, V>` | `VoConverter<T, V>` |
+| Conversion method | `setCommonVo(T entity)` | `convert(T entity)` |
+| Query condition value type | `query.QueryCondition` | `query.QueryCriterion` |
+| Cache class | `extension.cache.MyLruCache` | Removed; use `LRUCache` in the same package |
+
+The `@QueryCondition` annotation name and package stay unchanged; only the value class with the same simple name in the `query` package was renamed. Apart from these 3 items, public APIs and properties are unchanged. See [Migrating 0.8 → 0.9](/en/guide/migration-0.8-to-0.9) for upgrade steps.
+
+### Quality and tooling
+
+- Coverage gates in `verify`: core line coverage at least 70% (currently 74.04%), autoconfigure at least 72% (currently 81.57%).
+- All main source types across the 4 library modules now carry `@since`; Javadoc stays strict (`doclint=all`, warnings fail the build).
+- New OSV-Scanner workflow (on `pom.xml` changes, PRs and weekly), with advisories that have no open-source fix recorded in `osv-scanner.toml` together with reasons and review dates.
+- New `FilterChainBenchmark` regression gate workflow blocking order-of-magnitude filter-chain regressions.
+- Added `tomcat-embed-core` / `tomcat-embed-websocket` version overrides, resolving to 10.1.63.
+- New `MIGRATION.md` (0.8.x → 0.9.0) and the 1.0 deprecation / removal policy.
+
+### Verification and limitations
+
+- 446 tests in the main project (core 340 / convert 24 / autoconfigure 55 / extension 27) and 50 tests in the example project all pass; 10 MySQL / PostgreSQL dialect tests are skipped locally without Docker and run in CI.
+- Compatible with JDK 17/21, Spring Boot 3.2–3.5 and Hibernate 6.4–6.6.
+- Cascade logical deletion only supports `@OneToMany` / `@OneToOne` inverse associations; it does not trigger lifecycle callbacks; it does not append tenant or data-permission conditions; restoring the parent does not restore children.
+
+## 0.8.1
+
+Security patch release with the same capabilities, APIs and properties as 0.8.0; it only upgrades transitive dependencies with known vulnerabilities (such as Tomcat Embed, resolving to 10.1.63). No migration steps are required — just bump the version.
 
 ## 0.8.0
 
@@ -272,7 +319,8 @@
 
 ## Choosing a version
 
-- **Stable usage**: depend on 0.8.0; this documentation matches the published artifacts.
-- **Upgrading from 0.7.0**: 0.8.0 has no breaking changes; cursor pagination, batch streaming and context propagation are opt-in, see the [migration guide](/en/guide/migration-0.4-to-0.8).
+- **Stable usage**: depend on 0.9.0; this documentation matches the published artifacts.
+- **Upgrading from 0.8.x**: 0.9.0 includes 3 API renames / removals (`VoConverter`, `QueryCriterion`, removal of `MyLruCache`), while cascade logical deletion is opt-in; see [Migrating 0.8 → 0.9](/en/guide/migration-0.8-to-0.9).
+- **Upgrading from 0.7.0**: 0.8.0 has no breaking changes; cursor pagination, batch streaming and context propagation are opt-in, see the [migration guide](/en/guide/migration-0.4-to-0.8), then follow the 0.8 → 0.9 guide for the renames.
 - **Upgrading from 0.6.0**: 0.7.0 retains the two-argument `DataRule` constructor and `DataRule.of(...)`; configuration and call-site changes are only needed for filter skipping, streaming queries, JDBC batching, metrics or async auditing.
 - **Upgrading from 0.5.0**: 0.6.0 removes no existing API; the new capabilities are enabled by default but only take effect when `@TenantId` is declared, a provider is registered, or `@Audited` is present.

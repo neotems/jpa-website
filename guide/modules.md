@@ -16,8 +16,8 @@ spring-boot-jpa-plus
 
 | 模块 | 主要内容 | 是否被 starter 引入 |
 | --- | --- | --- |
-| `core` | `JpaPlusDao`、`AbstractJpaPlusDao`、`QueryWrapper`、`SpecWrapper`、`JpaPlusSpecExecutor`、`FetchJoinPaging`、`HqlWrapper`、`SqlWrapper`、`JpaPlusHqlExecutor`、`JpaPlusSqlExecutor`、`LogicDeletes`、`Audits`、`BatchOperation`、`ResultMapper`、`Sorts`、`EnumValues`、`EncryptedFields`、`TreeUtils`、`SnowflakeIdGenerator` | 是 |
-| `convert` | `BaseVoService`、`AbstractBaseService`、`BaseVoCommom`、`ParamMapper`、`@ParamField`、`@ParamIgnore`、`@DateStrFormat`、`@DateStrValid` | 是 |
+| `core` | `JpaPlusDao`、`AbstractJpaPlusDao`、`QueryWrapper`、`SpecWrapper`、`JpaPlusSpecExecutor`、`FetchJoinPaging`、`HqlWrapper`、`SqlWrapper`、`JpaPlusHqlExecutor`、`JpaPlusSqlExecutor`、`LogicDeletes`、`@LogicDeleteCascade`、`Audits`、`BatchOperation`、`ResultMapper`、`Sorts`、`EnumValues`、`EncryptedFields`、`TreeUtils`、`SnowflakeIdGenerator` | 是 |
+| `convert` | `BaseVoService`、`AbstractBaseService`、`VoConverter`、`ParamMapper`、`@ParamField`、`@ParamIgnore`、`@DateStrFormat`、`@DateStrValid` | 是 |
 | `autoconfigure` | `JpaPlusAutoConfiguration`、`JpaPlusProperties`、`JpaPlusRuntimeConfigurer` | 是 |
 | `starter` | 仅依赖声明，不含代码 | — |
 | `extension` | `@Idempotent`、`@RateLimit`、`@SysControllerLog`、`@SysServiceLog`、`@Desensitize`、`@RetryOnOptimisticLock`、`@SlowLog`、`Json`、`JsonPageConverter` | 否 |

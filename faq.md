@@ -85,6 +85,10 @@ try (Stream<Order> stream = executor.stream(spec)) {
 
 实体标注了 `@LogicDelete` 时，`delete` / `deleteAll` 走逻辑删除（更新删除标记），不会物理删除。需要物理删除时使用原生 SQL 或关闭该实体的逻辑删除能力。参考 [逻辑删除](core/logic-delete.md)。
 
+**子表数据没有跟着父表一起逻辑删除？**
+
+级联需要在父实体的 `@OneToMany(mappedBy = ...)` 或 `@OneToOne(mappedBy = ...)` 字段上标注 `@LogicDeleteCascade`，且子实体标注 `@LogicDelete`。级联只对 `LogicDeletes` 的写侧删除（含 `JpaPlusSpecExecutor` 委托方法）生效，恢复与物理删除不会级联。参考 [逻辑删除](core/logic-delete.md)。
+
 **查询没有带租户条件？**
 
 `TenantProvider#currentTenant` 返回 `null` 或空白字符串时视为没有租户上下文，库不做任何过滤。需要强制隔离时，请在业务入口保证租户一定存在。参考 [多租户](core/tenant.md)。

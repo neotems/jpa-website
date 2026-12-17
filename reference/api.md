@@ -11,6 +11,7 @@
 | `io.github.neopen.core.persistence.batch.BatchOperation` | 批量 persist / merge / remove、分批消费与按业务键 upsert |
 | `io.github.neopen.core.persistence.query.QueryWrapper` | 动态条件查询构造器 |
 | `io.github.neopen.core.persistence.query.QueryOperator` | 动态条件运算符枚举 |
+| `io.github.neopen.core.persistence.query.QueryCriterion` | 查询条件值类，`QueryWrapper`、`@QueryCondition` 与查询构建器共用的条件载体 |
 | `io.github.neopen.core.persistence.condition.QueryCondition` | 注解式查询条件 |
 | `io.github.neopen.core.persistence.condition.ConditionOperator` | 注解条件运算符枚举 |
 | `io.github.neopen.core.persistence.condition.QueryConditionMapper` | 参数对象到条件列表的解析器 |
@@ -22,7 +23,8 @@
 | `io.github.neopen.core.persistence.page.PageParams` | 请求分页参数，校验页码、每页数量与排序 |
 | `io.github.neopen.core.scope.JpaPlusScope` | 数据源作用域上下文，隔离逻辑删除、审计、加密与批量开关 |
 | `io.github.neopen.core.persistence.logicdelete.LogicDelete` | 逻辑删除字段注解 |
-| `io.github.neopen.core.persistence.logicdelete.LogicDeletes` | 逻辑删除过滤、删除与恢复操作 |
+| `io.github.neopen.core.persistence.logicdelete.LogicDeleteCascade` | 逻辑删除级联注解，标注在父实体的 `@OneToMany` / `@OneToOne(mappedBy = ...)` 关联字段上 |
+| `io.github.neopen.core.persistence.logicdelete.LogicDeletes` | 逻辑删除过滤、删除（含级联）与恢复操作 |
 | `io.github.neopen.core.persistence.audit.CreatedAt` / `UpdatedAt` / `CreatedBy` / `UpdatedBy` | 审计字段注解 |
 | `io.github.neopen.core.persistence.audit.AuditListener` | 审计字段实体监听器 |
 | `io.github.neopen.core.persistence.audit.Audits` | 审计运行时开关与配置 |
@@ -65,7 +67,7 @@
 | 类 | 职责 |
 | --- | --- |
 | `io.github.neopen.convert.converter.BaseVoService` | Entity → VO 转换服务接口 |
-| `io.github.neopen.convert.converter.BaseVoCommom` | 转换函数式接口 |
+| `io.github.neopen.convert.converter.VoConverter` | 转换函数式接口，唯一方法为 `convert` |
 | `io.github.neopen.convert.converter.AbstractBaseService` | 转换与谓词构建的基础实现 |
 | `io.github.neopen.convert.converter.BasePredicateService` | Criteria 谓词构建扩展点 |
 | `io.github.neopen.convert.mapping.ParamMapper` | Param → Entity 映射 |
@@ -114,4 +116,4 @@
 - `JpaPlusQueryBuilder`、`HqlParameterCollector`、`JpaPlusSqlExecutor` 内部的语句派生逻辑
 - `FetchJoinPaging` 的三段式实现细节（静态入口 `findPage` 可复用）
 - `extension.utils` 下的工具类（`IdempotentUtil`、`RateLimiterUtil`、`NetworkUtil`）
-- `extension.cache` 下的 `LRUCache`、`MyLruCache`
+- `extension.cache` 下的 `LRUCache`

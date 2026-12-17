@@ -22,7 +22,7 @@ features:
   - title: 连表分页不重复计数
     details: "SpecWrapper 在连表时自动追加 distinct；FetchJoinPaging 采用 count → 主键分页 → 主键加载的三段式查询，把分页留在数据库侧。"
   - title: 审计与逻辑删除开箱可用
-    details: "@CreatedAt、@UpdatedAt、@CreatedBy、@UpdatedBy 由实体监听器维护；@LogicDelete 统一追加过滤条件，并通过配置项全局开关。"
+    details: "@CreatedAt、@UpdatedAt、@CreatedBy、@UpdatedBy 由实体监听器维护；@LogicDelete 统一追加过滤条件，@LogicDeleteCascade 支持父子级联删除，并通过配置项全局开关。"
   - title: 实体与参数的显式映射
     details: "BaseVoService 负责 Entity → VO，ParamMapper 负责 Param → Entity，忽略大小写与下划线，只覆盖非空字段，适合部分更新。"
   - title: 批量与投影

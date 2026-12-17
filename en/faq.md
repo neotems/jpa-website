@@ -85,6 +85,10 @@ Throw an exception from the callback. The executor closes the stream and rethrow
 
 When the entity is annotated with `@LogicDelete`, `delete` / `deleteAll` perform a logical delete (update the flag) instead of a physical delete. Use native SQL or disable logical deletion for that entity if you need a physical delete. See [Logical deletion](core/logic-delete.md).
 
+**Why are child rows not logically deleted together with their parent?**
+
+Cascade deletion requires `@LogicDeleteCascade` on the parent `@OneToMany(mappedBy = ...)` or `@OneToOne(mappedBy = ...)` field, and `@LogicDelete` on the child entity. The cascade only applies to write-side deletion through `LogicDeletes` (including the `JpaPlusSpecExecutor` delegating methods); restore and physical deletion do not cascade. See [Logical deletion](core/logic-delete.md).
+
 **Why is no tenant predicate added?**
 
 When `TenantProvider#currentTenant` returns `null` or a blank string, there is no tenant context and the library adds no filter. Enforce a tenant at the business entry point if isolation is required. See [Multi-tenancy](core/tenant.md).

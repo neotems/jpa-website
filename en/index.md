@@ -22,7 +22,7 @@ features:
   - title: Joined pagination without duplicate counting
     details: "SpecWrapper automatically appends distinct when tables are joined; FetchJoinPaging uses a three-stage count → primary key paging → primary key loading query, keeping pagination on the database side."
   - title: Auditing and logical deletion out of the box
-    details: "@CreatedAt, @UpdatedAt, @CreatedBy and @UpdatedBy are maintained by entity listeners; @LogicDelete appends the filter condition uniformly and can be switched globally through a configuration property."
+    details: "@CreatedAt, @UpdatedAt, @CreatedBy and @UpdatedBy are maintained by entity listeners; @LogicDelete appends the filter condition uniformly, @LogicDeleteCascade cascades deletion to child entities, and the behavior can be switched globally through a configuration property."
   - title: Explicit mapping between entities and parameters
     details: "BaseVoService handles Entity → VO and ParamMapper handles Param → Entity; case and underscores are ignored and only non-null fields are overwritten, which suits partial updates."
   - title: Batch operations and projections

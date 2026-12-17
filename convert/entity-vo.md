@@ -2,18 +2,22 @@
 
 `convert` 模块的转换是**显式映射**：由业务实现转换函数，框架负责批量与分组遍历。它不依赖反射，因此字段改名、加解密、枚举翻译都可以在同一个函数里完成。
 
+::: tip 0.9.0 变更
+转换函数式接口由 `BaseVoCommom` 重命名为 `VoConverter`，方法由 `setCommonVo` 重命名为 `convert`。升级步骤见[从 0.8 迁移到 0.9](/guide/migration-0.8-to-0.9)。
+:::
+
 ## 服务接口
 
 `BaseVoService<T, V>`：`T` 为实体类型，`V` 为 VO 类型。
 
 | 方法 | 说明 |
 | --- | --- |
-| `<S extends V> BaseVoCommom<T, S> baseVo(T entity)` | 返回转换函数，默认实现返回 `(t) -> null`，**通常需要重写** |
-| `<S extends T> V parseVo(S entity)` | 单条转换，内部调用 `baseVo(entity).setCommonVo(entity)` |
+| `<S extends V> VoConverter<T, S> baseVo(T entity)` | 返回转换函数，默认实现返回 `(t) -> null`，**通常需要重写** |
+| `<S extends T> V parseVo(S entity)` | 单条转换，内部调用 `baseVo(entity).convert(entity)` |
 | `<S extends T> V parseVo(S entity, Map<Object, ?> map)` | 携带映射形式扩展参数，默认忽略 |
 | `<S extends T> V parseVo(S entity, Object... params)` | 携带可变扩展参数，默认忽略 |
 
-`BaseVoCommom<T, V>` 是函数式接口，唯一方法为 `V setCommonVo(T entity)`。
+`VoConverter<T, V>` 是函数式接口，唯一方法为 `V convert(T entity)`。
 
 ## 实现
 
@@ -23,7 +27,7 @@ public class OrderVoService implements BaseVoService<Order, OrderVo> {
 
     @Override
     @SuppressWarnings("unchecked")
-    public <S extends OrderVo> BaseVoCommom<Order, S> baseVo(Order entity) {
+    public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
         return t -> {
             if (t == null) {
                 return null;
@@ -39,7 +43,7 @@ public class OrderVoService implements BaseVoService<Order, OrderVo> {
 }
 ```
 
-由于 `baseVo` 的返回类型是 `BaseVoCommom<T, S>`，而实现中构造的是具体 VO，需要一次未检查转换，由调用方保证泛型一致。
+由于 `baseVo` 的返回类型是 `VoConverter<T, S>`，而实现中构造的是具体 VO，需要一次未检查转换，由调用方保证泛型一致。
 
 使用：
 
@@ -68,7 +72,7 @@ public class OrderServiceImpl
 
     @Override
     @SuppressWarnings("unchecked")
-    public <S extends OrderVo> BaseVoCommom<Order, S> baseVo(Order entity) {
+    public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
         return t -> (S) toVo(t);
     }
 
@@ -134,4 +138,4 @@ public class OrderVo implements Serializable {
 }
 ```
 
-`BaseVoService` 与 `BaseVoCommom` 的 `V` 均为无约束类型参数，因此 DTO、`record` 或第三方返回模型都可以直接复用同一套转换约定。
+`BaseVoService` 与 `VoConverter` 的 `V` 均为无约束类型参数，因此 DTO、`record` 或第三方返回模型都可以直接复用同一套转换约定。

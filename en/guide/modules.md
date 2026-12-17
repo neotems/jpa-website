@@ -16,8 +16,8 @@ spring-boot-jpa-plus
 
 | Module | Main contents | Included by starter |
 | --- | --- | --- |
-| `core` | `JpaPlusDao`, `AbstractJpaPlusDao`, `QueryWrapper`, `SpecWrapper`, `JpaPlusSpecExecutor`, `FetchJoinPaging`, `HqlWrapper`, `SqlWrapper`, `JpaPlusHqlExecutor`, `JpaPlusSqlExecutor`, `LogicDeletes`, `Audits`, `BatchOperation`, `ResultMapper`, `Sorts`, `EnumValues`, `EncryptedFields`, `TreeUtils`, `SnowflakeIdGenerator` | Yes |
-| `convert` | `BaseVoService`, `AbstractBaseService`, `BaseVoCommom`, `ParamMapper`, `@ParamField`, `@ParamIgnore`, `@DateStrFormat`, `@DateStrValid` | Yes |
+| `core` | `JpaPlusDao`, `AbstractJpaPlusDao`, `QueryWrapper`, `SpecWrapper`, `JpaPlusSpecExecutor`, `FetchJoinPaging`, `HqlWrapper`, `SqlWrapper`, `JpaPlusHqlExecutor`, `JpaPlusSqlExecutor`, `LogicDeletes`, `@LogicDeleteCascade`, `Audits`, `BatchOperation`, `ResultMapper`, `Sorts`, `EnumValues`, `EncryptedFields`, `TreeUtils`, `SnowflakeIdGenerator` | Yes |
+| `convert` | `BaseVoService`, `AbstractBaseService`, `VoConverter`, `ParamMapper`, `@ParamField`, `@ParamIgnore`, `@DateStrFormat`, `@DateStrValid` | Yes |
 | `autoconfigure` | `JpaPlusAutoConfiguration`, `JpaPlusProperties`, `JpaPlusRuntimeConfigurer` | Yes |
 | `starter` | Dependency declarations only, no code | — |
 | `extension` | `@Idempotent`, `@RateLimit`, `@SysControllerLog`, `@SysServiceLog`, `@Desensitize`, `@RetryOnOptimisticLock`, `@SlowLog`, `Json`, `JsonPageConverter` | No |

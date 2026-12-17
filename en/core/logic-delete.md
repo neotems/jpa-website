@@ -54,6 +54,67 @@ Differences:
 - `deleteAll` requires the entities to be in a managed state and changes the field values in memory.
 - When the entity is not annotated with `@LogicDelete`, all three methods throw `IllegalArgumentException`.
 
+## Cascade Logical Deletion
+
+When deleting a parent entity should also mark its related child rows as deleted, annotate the parent association field with `@LogicDeleteCascade`:
+
+```java
+@Entity
+public class Order {
+
+    @Id
+    private Long id;
+
+    @LogicDelete
+    private Boolean deleted = Boolean.FALSE;
+
+    @OneToMany(mappedBy = "order")
+    @LogicDeleteCascade
+    private List<OrderItem> items;
+}
+
+@Entity
+public class OrderItem {
+
+    @Id
+    private Long id;
+
+    @ManyToOne
+    private Order order;
+
+    @LogicDelete
+    private Boolean deleted = Boolean.FALSE;
+}
+```
+
+Deleting the parent entity marks all child rows pointing to it as deleted at the same time:
+
+```java
+// Marks the order as deleted and cascades to non-deleted order items
+int affected = LogicDeletes.deleteById(entityManager, Order.class, 1L);
+```
+
+| Constraint | Description |
+| --- | --- |
+| Association annotation | The cascade field must also be annotated with `@OneToMany(mappedBy = ...)` or `@OneToOne(mappedBy = ...)`; the child entity holds the foreign key to the parent |
+| Child entity | The child entity must be annotated with `@LogicDelete` |
+| Child type | Resolved from the association's `targetEntity` first, otherwise from the field type or the collection generic type; collection fields must declare a concrete generic argument |
+| Association field | `mappedBy` is required and the child entity must have a field with that name |
+| Validation timing | Metadata is scanned and cached the first time cascade deletion runs for the entity; an invalid declaration throws `IllegalArgumentException` |
+| Inheritance | Cascade fields are looked up along the entity superclass chain |
+
+Behavior:
+
+- **Entry points**: `LogicDeletes#deleteById`, `deleteAllById` and `deleteAll`, plus the `JpaPlusSpecExecutor` delete methods delegating to them. Restore methods do not cascade.
+- **Multi-level recursion**: When a child entity also declares `@LogicDeleteCascade`, the cascade continues downward; visited primary keys are deduplicated so cyclic references are handled safely.
+- **Skipping deleted rows**: The cascade only matches child rows with `deleted = false`, so they are not updated twice and already-deleted rows do not trigger the next level.
+- **Return value**: Counts only rows affected in the current entity, excluding cascaded child entities.
+- **Execution**: Runs JPQL updates directly through the `EntityManager`; it does not trigger entity lifecycle callbacks and does not append tenant or data-permission conditions. The caller must run inside a transaction.
+- **Restore does not cascade**: Restore methods such as `restoreById` only restore the current entity and never restore cascaded children automatically; restore the child entities separately when needed.
+- **Physical deletion is unaffected**: Physical deletion through `AbstractJpaPlusDao` or `JpaRepository#deleteById` does not trigger the cascade.
+
+The archive folders and files in the example project demonstrate this behavior; see the [Example Project](/en/examples).
+
 ## Restoring
 
 ```java
@@ -105,4 +166,5 @@ The matching property is `neopen.jpa.scopes.<name>.logic-delete-enabled`, see [C
 - Filtering only takes effect for JPA Criteria queries, including `SpecWrapper` and `JpaPlusSpecExecutor`.
 - Native SQL does not append conditions automatically; handle it in the statements yourself.
 - The HQL builder likewise does not append deletion conditions automatically; write `eq("deleted", false)` explicitly.
-- The delete methods of `AbstractJpaPlusDao` perform physical deletion and are unrelated to logical deletion.
+- The delete methods of `AbstractJpaPlusDao` perform physical deletion and are unrelated to logical deletion; they do not trigger `@LogicDeleteCascade` either.
+- Cascade logical deletion only supports `@OneToMany` / `@OneToOne` inverse associations (the child table holds the foreign key); `@ManyToMany` and `@ManyToOne` cascade are not supported.

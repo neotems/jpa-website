@@ -146,7 +146,7 @@ The conversion method requires overriding `baseVo`; its purpose is to convert an
 ```java
 @Override
 @SuppressWarnings("unchecked")
-public <S extends OrderVo> BaseVoCommom<Order, S> baseVo(Order entity) {
+public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
     return t -> {
         if (t == null) {
             return null;

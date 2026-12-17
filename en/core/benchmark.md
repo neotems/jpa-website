@@ -2,6 +2,10 @@
 
 This page records JMH benchmark data for 0.8.0 on a standard H2 dataset. It is intended for regression comparison between versions, not as an absolute performance claim for production databases or applications.
 
+::: tip 0.9.0
+0.9.0 adds a `FilterChainBenchmark` regression gate workflow that fails CI on order-of-magnitude filter-chain regressions. The absolute values on this page were still measured on 0.8.0 and have not been re-collected for 0.9.0.
+:::
+
 ## Environment
 
 | Item | Value |

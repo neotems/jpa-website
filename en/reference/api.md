@@ -11,6 +11,7 @@ User-facing entry classes are listed by module. For complete signatures and para
 | `io.github.neopen.core.persistence.batch.BatchOperation` | Batch persist / merge / remove, chunked consumption and business-key upsert |
 | `io.github.neopen.core.persistence.query.QueryWrapper` | Dynamic condition query builder |
 | `io.github.neopen.core.persistence.query.QueryOperator` | Dynamic condition operator enum |
+| `io.github.neopen.core.persistence.query.QueryCriterion` | Query condition value type shared by `QueryWrapper`, `@QueryCondition` and the query builders |
 | `io.github.neopen.core.persistence.condition.QueryCondition` | Annotation-based query conditions |
 | `io.github.neopen.core.persistence.condition.ConditionOperator` | Annotation condition operator enum |
 | `io.github.neopen.core.persistence.condition.QueryConditionMapper` | Resolver from a parameter object to a condition list |
@@ -22,7 +23,8 @@ User-facing entry classes are listed by module. For complete signatures and para
 | `io.github.neopen.core.persistence.page.PageParams` | Request paging parameters with page, size and sort validation |
 | `io.github.neopen.core.scope.JpaPlusScope` | Datasource scope context isolating logic-delete, audit, encryption and batch switches |
 | `io.github.neopen.core.persistence.logicdelete.LogicDelete` | Logic delete field annotation |
-| `io.github.neopen.core.persistence.logicdelete.LogicDeletes` | Logic delete filtering, deletion and restoration |
+| `io.github.neopen.core.persistence.logicdelete.LogicDeleteCascade` | Cascade logic delete annotation placed on a parent `@OneToMany` / `@OneToOne(mappedBy = ...)` association field |
+| `io.github.neopen.core.persistence.logicdelete.LogicDeletes` | Logic delete filtering, deletion (including cascade) and restoration |
 | `io.github.neopen.core.persistence.audit.CreatedAt` / `UpdatedAt` / `CreatedBy` / `UpdatedBy` | Audit field annotations |
 | `io.github.neopen.core.persistence.audit.AuditListener` | Audit field entity listener |
 | `io.github.neopen.core.persistence.audit.Audits` | Audit runtime switches and configuration |
@@ -65,7 +67,7 @@ User-facing entry classes are listed by module. For complete signatures and para
 | Class | Responsibility |
 | --- | --- |
 | `io.github.neopen.convert.converter.BaseVoService` | Entity → VO conversion service interface |
-| `io.github.neopen.convert.converter.BaseVoCommom` | Conversion functional interface |
+| `io.github.neopen.convert.converter.VoConverter` | Conversion functional interface whose only method is `convert` |
 | `io.github.neopen.convert.converter.AbstractBaseService` | Base implementation of conversion and predicate building |
 | `io.github.neopen.convert.converter.BasePredicateService` | Criteria predicate building extension point |
 | `io.github.neopen.convert.mapping.ParamMapper` | Param → Entity mapping |
@@ -114,4 +116,4 @@ The following classes do not guarantee compatibility and are not recommended for
 - Statement derivation logic inside `JpaPlusQueryBuilder`, `HqlParameterCollector` and `JpaPlusSqlExecutor`
 - Three-stage implementation details of `FetchJoinPaging` (the static entry `findPage` can be reused)
 - Utility classes under `extension.utils` (`IdempotentUtil`, `RateLimiterUtil`, `NetworkUtil`)
-- `LRUCache` and `MyLruCache` under `extension.cache`
+- `LRUCache` under `extension.cache`
