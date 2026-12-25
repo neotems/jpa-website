@@ -54,19 +54,54 @@ Spring Boot JPA Plus is an enhancement layer built on top of Spring Data JPA, no
 For the same paginated query, express the conditions with `SpecWrapper` and let the executor do the counting and paging:
 
 ```java
-JpaPlusSpecExecutor<Order> executor =
-        JpaPlusSpecExecutor.of(entityManager, Order.class, "id");
+public Json<List<OrderVo>> getPage(OrderQueryParam param) throws Exception {
+    JpaPlusSpecExecutor<Order> executor =
+            JpaPlusSpecExecutor.of(entityManager, Order.class, "id");
 
-Page<Order> page = executor.findPage(
-        SpecWrapper.create(Order.class)
-                .like("orderNo", "DS")
-                .ge("totalAmount", new BigDecimal("100"))
-                .join("orderProducts")
-                .like("orderProducts.productName", "机械")
-                .filterDeleted()
-                .toSpecification(),
-        PageRequest.of(0, 10, Sorts.parse("createTime,desc", Order.class))
-);
+    Page<Order> page = executor.findPage(
+            SpecWrapper.create(Order.class)
+                    .like("orderNo", param.getOrderNo())
+                    .ge("totalAmount", new BigDecimal(param.getTotalAmount()))
+                    .join("orderProducts")
+                    .like("orderProducts.productName", param.getProductName())
+                    .filterDeleted()
+                    .toSpecification(),
+            param.pageRequest()
+    );
+
+    return jsonPageConverter.convert(
+                    parseVoList(page.getContent()),
+                    page.getTotalElements()
+            );
+}
+
+@Override
+public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
+    return (t) -> {
+        if (t == null) {
+            return null;
+        }
+
+        OrderVo vo = new OrderVo();
+        vo.setCreateTime(t.getCreateTime());
+        vo.setDiscountAmount(t.getDiscountAmount());
+        vo.setOrderNo(t.getOrderNo());
+        vo.setPaymentTime(t.getPaymentTime());
+        vo.setReceiverAddress(t.getReceiverAddress());
+        vo.setReceiverName(t.getReceiverName());
+        vo.setReceiverPhone(t.getReceiverPhone());
+        vo.setRemark(t.getRemark());
+        vo.setShippingAddress(t.getShippingAddress());
+        vo.setShippingFee(t.getShippingFee());
+        vo.setStatus(t.getStatus());
+        vo.setTotalAmount(t.getTotalAmount().toPlainString());
+        vo.setId(t.getId());
+        vo.setSenderName(t.getSenderName());
+        vo.setSenderPhone(t.getSenderPhone());
+
+        return (S) vo;
+    };
+}
 ```
 
 Duplicate rows produced by joins are handled by `distinct` and `countDistinct`; there is no need to write another count statement on the business side.

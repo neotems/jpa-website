@@ -51,22 +51,57 @@ Spring Boot JPA Plus 是构建在 Spring Data JPA 之上的增强层，不是新
 
 ## 一段代码看清差异
 
-同一个分页查询，用 `SpecWrapper` 表达条件，用执行器完成计数与分页：
+同一个分页查询，用 `SpecWrapper` 表达条件、用执行器完成计数与分页、用转换器完成VO转换（继承  `AbstractBaseService`）：
 
 ```java
-JpaPlusSpecExecutor<Order> executor =
-        JpaPlusSpecExecutor.of(entityManager, Order.class, "id");
+public Json<List<OrderVo>> getPage(OrderQueryParam param) throws Exception {
+    JpaPlusSpecExecutor<Order> executor =
+            JpaPlusSpecExecutor.of(entityManager, Order.class, "id");
 
-Page<Order> page = executor.findPage(
-        SpecWrapper.create(Order.class)
-                .like("orderNo", "DS")
-                .ge("totalAmount", new BigDecimal("100"))
-                .join("orderProducts")
-                .like("orderProducts.productName", "机械")
-                .filterDeleted()
-                .toSpecification(),
-        PageRequest.of(0, 10, Sorts.parse("createTime,desc", Order.class))
-);
+    Page<Order> page = executor.findPage(
+            SpecWrapper.create(Order.class)
+                    .like("orderNo", param.getOrderNo())
+                    .ge("totalAmount", new BigDecimal(param.getTotalAmount()))
+                    .join("orderProducts")
+                    .like("orderProducts.productName", param.getProductName())
+                    .filterDeleted()
+                    .toSpecification(),
+            param.pageRequest()
+    );
+
+    return jsonPageConverter.convert(
+                    parseVoList(page.getContent()),
+                    page.getTotalElements()
+            );
+}
+
+@Override
+public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
+    return (t) -> {
+        if (t == null) {
+            return null;
+        }
+
+        OrderVo vo = new OrderVo();
+        vo.setCreateTime(t.getCreateTime());
+        vo.setDiscountAmount(t.getDiscountAmount());
+        vo.setOrderNo(t.getOrderNo());
+        vo.setPaymentTime(t.getPaymentTime());
+        vo.setReceiverAddress(t.getReceiverAddress());
+        vo.setReceiverName(t.getReceiverName());
+        vo.setReceiverPhone(t.getReceiverPhone());
+        vo.setRemark(t.getRemark());
+        vo.setShippingAddress(t.getShippingAddress());
+        vo.setShippingFee(t.getShippingFee());
+        vo.setStatus(t.getStatus());
+        vo.setTotalAmount(t.getTotalAmount().toPlainString());
+        vo.setId(t.getId());
+        vo.setSenderName(t.getSenderName());
+        vo.setSenderPhone(t.getSenderPhone());
+
+        return (S) vo;
+    };
+}
 ```
 
 连表产生的重复行由 `distinct` 与 `countDistinct` 处理，不需要在业务侧再写一遍计数语句。
