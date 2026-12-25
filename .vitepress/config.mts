@@ -244,7 +244,7 @@ export default defineConfig({
 
                 footer: {
                     message:
-                        'Released under the Apache License 2.0 · Contact: <a href="mailto:neopen.dev@gmail.com">neopen.dev@gmail.com</a>',
+						'<a href="https://github.com/neopen/spring-boot-jpa-plus/discussions" target="_blank" rel="noopener">Discussions</a> · <a href="https://github.com/neopen/spring-boot-jpa-plus/issues" target="_blank" rel="noopener">Issues</a> · Contact：<a href="mailto:neopen.dev@gmail.com">neopen.dev@gmail.com</a>',
                     copyright:
                         '© 2026 Spring Boot JPA Plus · Maintained by the <a href="https://pengline.cn" target="_blank" rel="noopener">NeoPen author</a> · Open source under the Apache-2.0 License'
                 },
@@ -370,7 +370,7 @@ export default defineConfig({
 
         footer: {
             message:
-                '基于 Apache License 2.0 发布 · 联系邮箱：<a href="mailto:neopen.dev@gmail.com">neopen.dev@gmail.com</a>',
+                '<a href="https://github.com/neopen/spring-boot-jpa-plus/discussions" target="_blank" rel="noopener">社区讨论</a> · <a href="https://github.com/neopen/spring-boot-jpa-plus/issues" target="_blank" rel="noopener">问题反馈</a> · 联系邮箱：<a href="mailto:neopen.dev@gmail.com">neopen.dev@gmail.com</a>',
             copyright:
                 '© 2026 Spring Boot JPA Plus · 由 <a href="https://pengline.cn" target="_blank" rel="noopener">NeoPen 作者</a> 维护 · 基于 Apache-2.0 许可证开源'
         },
